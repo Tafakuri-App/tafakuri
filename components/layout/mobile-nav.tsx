@@ -8,10 +8,11 @@ import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { BookOpen, Clock, FileText, Headphones, Library, LogIn, LogOut, Menu, Moon, Scroll, Search, Sparkles, Sun, User, Video } from "lucide-react"
+import { BookOpen, Clock, FileText, Headphones, Library, LogIn, LogOut, Menu, Moon, Scroll, Search, ShieldCheck, Sparkles, Sun, User, Video } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useNextPrayer } from "@/hooks/use-next-prayer"
 import { useUser } from "@/hooks/use-user"
+import { createClient } from "@/lib/supabase/client"
 import { signOut } from "@/app/auth/actions"
 import { ZERO_PRAYER_OFFSETS, type PrayerOffsets } from "@/lib/utils/prayer-times"
 
@@ -63,9 +64,36 @@ export function MobileNav({
   const { resolvedTheme, setTheme } = useTheme()
   const { user, loading: userLoading } = useUser()
   const [mounted, setMounted] = useState(false)
+  const [adminUserId, setAdminUserId] = useState<string | null>(null)
+  const [adminAccess, setAdminAccess] = useState(false)
   useEffect(() => setMounted(true), [])
+  useEffect(() => {
+    if (!user) return
+
+    let active = true
+    const supabase = createClient()
+    const loadAdminAccess = async () => {
+      try {
+        const { data } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle()
+        if (active) setAdminAccess(data?.role === "admin")
+      } catch {
+        if (active) setAdminAccess(false)
+      } finally {
+        if (active) setAdminUserId(user.id)
+      }
+    }
+    void loadAdminAccess()
+
+    return () => {
+      active = false
+    }
+  }, [user])
   const showLogin = mounted && !userLoading && !user
   const showLogout = mounted && !userLoading && !!user
+  const showAdminPortal = !!user && adminUserId === user.id && adminAccess
+  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/")
+
+  if (isAdminPage) return null
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -82,7 +110,7 @@ export function MobileNav({
           <SheetTitle className="text-left">
             <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-2">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary p-1">
-                <Image src="/logo.png" alt="Tafakuri" width={36} height={36} className="h-full w-full object-contain" />
+                <Image src="/tafakuri-ui-pack/assets/tafakuri-logo-icon.png" alt="Tafakuri" width={36} height={36} className="h-full w-full object-contain" />
               </div>
               <span className="font-bold text-lg">Tafakuri</span>
             </Link>
@@ -150,6 +178,26 @@ export function MobileNav({
             </div>
           ))}
         </nav>
+
+        {showAdminPortal && (
+          <div className="mt-2">
+            <p className="px-3 pb-1.5 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Utawala
+            </p>
+            <Link
+              href="/admin"
+              onClick={() => setOpen(false)}
+              aria-current={pathname.startsWith("/admin") ? "page" : undefined}
+              className={cn(
+                "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                pathname.startsWith("/admin") ? "bg-primary text-primary-foreground" : "text-primary hover:bg-primary/10",
+              )}
+            >
+              <ShieldCheck aria-hidden="true" className="h-5 w-5" />
+              Admin Portal
+            </Link>
+          </div>
+        )}
 
         <Separator className="mt-4" />
 

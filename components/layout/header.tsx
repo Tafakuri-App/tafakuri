@@ -44,6 +44,9 @@ export function Header({ prayerOffsets = ZERO_PRAYER_OFFSETS }: { prayerOffsets?
   useEffect(() => setMounted(true), [])
   const showLogin = mounted && !userLoading && !user
   const showLogout = mounted && !userLoading && !!user
+  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/")
+
+  if (isAdminPage) return null
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 pt-safe backdrop-blur supports-[backdrop-filter]:bg-background/60 max-lg:border-b-0 max-lg:bg-[#052E27]">
@@ -86,7 +89,7 @@ export function Header({ prayerOffsets = ZERO_PRAYER_OFFSETS }: { prayerOffsets?
       <div className="container mx-auto hidden h-16 items-center gap-3 px-4 lg:flex">
         <Link href="/" className="flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary p-1.5">
-            <Image src="/logo.png" alt="Tafakuri" width={40} height={40} className="h-full w-full object-contain" priority />
+            <Image src="/tafakuri-ui-pack/assets/tafakuri-logo-icon.png" alt="Tafakuri" width={40} height={40} className="h-full w-full object-contain" priority />
           </div>
           <span className="font-bold text-lg">Tafakuri</span>
         </Link>

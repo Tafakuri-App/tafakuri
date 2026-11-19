@@ -15,7 +15,7 @@ export default function Loading() {
     >
       <div className="flex flex-col items-center text-center">
         <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-primary p-2 shadow-md ring-1 ring-primary/20">
-          <Image src="/logo.png" alt="" width={64} height={64} priority className="h-full w-full object-contain" />
+          <Image src="/tafakuri-ui-pack/assets/tafakuri-logo-icon.png" alt="" width={64} height={64} priority className="h-full w-full object-contain" />
         </div>
         <span className="font-fraunces mt-4 text-2xl font-bold text-foreground">Tafakuri</span>
         <span className="mt-1 text-sm text-muted-foreground">Maarifa ya Kiislamu kwa Kiswahili</span>

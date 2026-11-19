@@ -86,6 +86,9 @@ export function BottomNav() {
     href === "/" ? pathname === "/" : pathname.startsWith(href)
   const quranActive = isTabActive("/quran")
   const moreActive = ![...sideTabs, { href: "/quran" }].some((t) => isTabActive(t.href))
+  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/")
+
+  if (isAdminPage) return null
 
   return (
     <>

@@ -59,7 +59,7 @@ export function SplashScreen() {
     >
       <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl bg-primary shadow-lg ring-1 ring-primary/20">
         <Image
-          src="/logo.png"
+          src="/tafakuri-ui-pack/assets/tafakuri-logo-icon.png"
           alt=""
           width={96}
           height={96}

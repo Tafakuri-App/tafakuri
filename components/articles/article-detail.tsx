@@ -147,7 +147,7 @@ export function ArticleDetail({ article, prevArticle, nextArticle, recommendedBo
 
       // Header with logo + brand
       try {
-        const logoData = await loadImageAsDataUrl("/logo.png")
+        const logoData = await loadImageAsDataUrl("/tafakuri-ui-pack/assets/tafakuri-logo-icon-on-light.png")
         doc.addImage(logoData, "PNG", margin, y, 40, 40)
       } catch {
         // logo optional
