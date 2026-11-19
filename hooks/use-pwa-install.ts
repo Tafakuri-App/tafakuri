@@ -36,8 +36,11 @@ export function usePwaInstall(): UsePwaInstall {
       return
     }
 
-    // iOS Safari cannot fire beforeinstallprompt — user must use the share sheet
-    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) && !(window as Window & { MSStream?: unknown }).MSStream
+    // iOS Safari cannot fire beforeinstallprompt. iPadOS may identify itself
+    // as macOS, so include touch-enabled iPads that report the Mac platform.
+    const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    const isIPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1
+    const isIOS = (isAppleMobile || isIPadOS) && !(window as Window & { MSStream?: unknown }).MSStream
     if (isIOS) {
       setInstallState("ios")
       return

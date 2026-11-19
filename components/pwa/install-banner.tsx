@@ -61,12 +61,23 @@ export function InstallBanner() {
           </div>
 
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-sm leading-tight">Sakinisha Tafakuri</p>
-            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-              {isIOS
-                ? "Bonyeza kitufe cha kushiriki (↑) kwenye Safari, kisha chagua \"Ongeza kwenye skrini ya nyumbani\"."
-                : "Sakinisha programu kwenye kifaa chako ili baadaye upate arifa za wakati wa sala na habari mpya."}
+            <p className="font-semibold text-sm leading-tight">
+              {isIOS ? "Ongeza Tafakuri kwenye Skrini ya Nyumbani" : "Sakinisha Tafakuri"}
             </p>
+            {isIOS ? (
+              <div className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                <p>iPhone na iPad hazitumii kitufe cha kusakinisha ndani ya ukurasa. Tumia Safari:</p>
+                <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+                  <li>Gusa <span className="font-semibold text-foreground">Shiriki</span> (mraba wenye mshale juu) kwenye upau wa Safari.</li>
+                  <li>Chagua <span className="font-semibold text-foreground">Ongeza kwenye Skrini ya Nyumbani (Add to Home Screen)</span>.</li>
+                  <li>Gusa <span className="font-semibold text-foreground">Ongeza (Add)</span> kuthibitisha.</li>
+                </ol>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                Sakinisha programu kwenye kifaa chako ili baadaye upate arifa za wakati wa sala na habari mpya.
+              </p>
+            )}
 
             <div className="flex items-center gap-2 mt-3">
               {isIOS ? (
