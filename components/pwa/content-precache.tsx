@@ -2,17 +2,12 @@
 
 import { useEffect } from "react"
 
-const VERSION_KEY = "tafakuri_content_version"
+const PAGE_VERSION_KEY = "tafakuri_page_cache_version"
 
 /**
- * Silently keeps the offline precache of Qur'an/Hadith/Dua/Adhkar content
- * fresh. On each load, compares /api/content-version against the version we
- * last finished precaching (stored in localStorage) and asks the service
- * worker to re-fetch everything when admin has added, edited, or removed
- * any of that content since. Also hydrates the same core content into
- * IndexedDB (lib/offline) for structured offline reads. No-op when there's
- * no service worker yet, or when offline (silently retries on the next
- * online visit).
+ * Refreshes public page and asset caches when their manifest changes, and
+ * keeps core Qur'an/Hadith/Dua/Adhkar data in IndexedDB for structured reads.
+ * Both operations are best-effort and retry on a later online visit.
  */
 export function ContentPrecache() {
   useEffect(() => {
@@ -21,7 +16,7 @@ export function ContentPrecache() {
 
     function handleMessage(event: MessageEvent) {
       if (event.data?.type === "PRECACHE_DONE" && typeof event.data.version !== "undefined") {
-        localStorage.setItem(VERSION_KEY, String(event.data.version))
+        localStorage.setItem(PAGE_VERSION_KEY, String(event.data.version))
         // Ask the browser to exempt this origin from automatic storage
         // eviction so the offline bundle and IndexedDB data survive.
         void navigator.storage?.persist?.()
@@ -30,20 +25,20 @@ export function ContentPrecache() {
 
     async function checkAndPrecache() {
       try {
-        const res = await fetch("/api/content-version")
-        if (!res.ok || !active) return
-        const { version } = await res.json()
-        const stale = localStorage.getItem(VERSION_KEY) !== String(version)
+        const manifestResponse = await fetch("/api/precache-manifest")
+        if (!manifestResponse.ok || !active) return
+        const manifest = await manifestResponse.json()
 
-        // Hydrate structured content into IndexedDB whenever the version
-        // changed (syncCoreContent re-checks and writes only when needed).
+        // syncCoreContent checks its own database version, so this is cheap
+        // when core text content is already current.
         void import("@/lib/offline/sync").then(({ syncCoreContent }) => syncCoreContent())
 
+        const stale = localStorage.getItem(PAGE_VERSION_KEY) !== String(manifest.version)
         if (!stale) return
 
         const registration = await navigator.serviceWorker.ready
         if (!active || !registration.active) return
-        registration.active.postMessage({ type: "PRECACHE_CONTENT" })
+        registration.active.postMessage({ type: "PRECACHE_CONTENT", manifest })
       } catch {
         // Offline, or SW not ready yet - skip silently, retried on next load.
       }

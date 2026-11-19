@@ -13,6 +13,7 @@ import { ContentPrecache } from "@/components/pwa/content-precache"
 import { OfflineSync } from "@/components/pwa/offline-sync"
 import { ThemeProvider } from "@/components/theme-provider"
 import { TouchActivation } from "@/components/layout/touch-activation"
+import { OfflineNavigationGuard } from "@/components/pwa/offline-navigation-guard"
 import { AutoTheme } from "@/components/auto-theme"
 import { createClient } from "@/lib/supabase/server"
 import { mapRotationSettings } from "@/lib/mappers"
@@ -75,6 +76,7 @@ export default async function RootLayout({
       <body className={`${geist.variable} ${amiri.variable} font-sans antialiased pb-nav-safe`}>
         <ThemeProvider attribute="class" defaultTheme="light" disableTransitionOnChange>
           <TouchActivation />
+          <OfflineNavigationGuard />
           <SplashScreen />
           <AutoTheme sunrise={settings.sunriseTime} sunset={settings.sunsetTime} />
           <Header prayerOffsets={prayerOffsets} />
