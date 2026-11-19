@@ -1,7 +1,9 @@
 import { z } from "zod"
 import type { CmsResourceConfig } from "./types"
 
-const optionalText = z.string().trim().optional().or(z.literal("")).transform((v) => (v ? v : null))
+// Nullable text columns come back from Supabase as `null` when editing an
+// existing row. Accept that round-trip shape as well as omitted/blank form values.
+const optionalText = z.string().trim().nullable().optional().transform((v) => (v ? v : null))
 
 export const hadithsResource: CmsResourceConfig = {
   key: "hadiths",
