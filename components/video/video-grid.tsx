@@ -1,12 +1,14 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, type CSSProperties } from "react"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { CategoryBadges } from "@/components/ui/category-badges"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { MobileSearchField } from "@/components/ui/mobile-search-field"
+import { VideoFeaturedCard } from "@/components/video/video-featured-card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Bookmark, BookmarkCheck, Download, Loader2, Search, Share2, Video as VideoIcon } from "lucide-react"
+import { Bookmark, BookmarkCheck, Download, Loader2, Play, Search, Share2, Video as VideoIcon } from "lucide-react"
 import { useBookmarks } from "@/hooks/use-bookmarks"
 import { useToast } from "@/hooks/use-toast"
 import { shareContent } from "@/lib/utils/share"
@@ -20,10 +22,17 @@ const CATEGORIES = ["Zote", "Hadith", "Fiqh", "Tafsiri", "Akida", "Siira"]
 
 interface VideoGridProps {
   videos: Video[]
+  searchQuery?: string
+  onSearchQueryChange?: (value: string) => void
+  hideMobileSearch?: boolean
+  /** Mobile: id of the video already shown as the overlapping hero card above the tabs. */
+  mobileExcludeId?: string | null
 }
 
-export function VideoGrid({ videos }: VideoGridProps) {
-  const [search, setSearch] = useState("")
+export function VideoGrid({ videos, searchQuery, onSearchQueryChange, hideMobileSearch = false, mobileExcludeId = null }: VideoGridProps) {
+  const [localSearch, setLocalSearch] = useState("")
+  const search = searchQuery ?? localSearch
+  const setSearch = onSearchQueryChange ?? setLocalSearch
   const [category, setCategory] = useState("Zote")
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const { isBookmarked, toggleBookmark } = useBookmarks()
@@ -69,34 +78,68 @@ export function VideoGrid({ videos }: VideoGridProps) {
   return (
     <>
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Tafuta video au mwandishi..."
+      {!hideMobileSearch && (
+        <div className="flex flex-col gap-3 mb-6 sm:flex-row">
+          <div className="relative flex-1 max-lg:hidden">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Tafuta video au mwandishi..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <MobileSearchField
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
+            onValueChange={setSearch}
+            label="Tafuta video au mwandishi"
+            placeholder="Tafuta video au mwandishi..."
+            className="lg:hidden"
           />
+          <Select value={category} onValueChange={setCategory}>
+            <SelectTrigger className="w-full sm:w-48 max-lg:hidden">
+              <SelectValue placeholder="Chagua aina" />
+            </SelectTrigger>
+            <SelectContent>
+              {CATEGORIES.map((c) => (
+                <SelectItem key={c} value={c}>{c}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-        <Select value={category} onValueChange={setCategory}>
-          <SelectTrigger className="w-full sm:w-48">
-            <SelectValue placeholder="Chagua aina" />
-          </SelectTrigger>
-          <SelectContent>
-            {CATEGORIES.map((c) => (
-              <SelectItem key={c} value={c}>{c}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      )}
+
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden" role="group" aria-label="Chuja video kwa aina">
+        {CATEGORIES.map((item) => (
+          <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`min-h-10 shrink-0 rounded-full border px-3.5 text-[12.5px] font-semibold ${category === item ? "border-primary bg-primary text-white" : "border-border bg-white text-foreground"}`}>
+            {item}
+          </button>
+        ))}
       </div>
 
-      <p className="text-sm text-muted-foreground mb-4">
+      <p className="mb-4 hidden text-sm text-muted-foreground lg:block">
         Video {filtered.length} zinapatikana
       </p>
 
-      {/* Grid */}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {/* Mobile featured video and compact list rows. */}
+      <div className="space-y-3 lg:hidden">
+        {!mobileExcludeId && filtered[0] && <VideoFeaturedCard video={filtered[0]} />}
+        {filtered
+          .filter((video) => !mobileExcludeId || video.id !== mobileExcludeId)
+          .map((video) => (
+          <Link key={video.id} href={`/video/${video.id}`} className="flex gap-3 rounded-2xl border border-border bg-white p-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <span className="relative grid h-[80px] w-32 shrink-0 place-items-center overflow-hidden rounded-xl thumb-pattern" style={{ "--thumb-from": "#D8B25C", "--thumb-to": "#8E6B1E" } as CSSProperties}>
+              {video.coverUrl && <Image src={video.coverUrl} alt="" fill className="object-cover" />}
+              <span className="relative grid h-[30px] w-[30px] place-items-center rounded-full bg-white/95 text-primary"><Play className="ml-0.5 h-3.5 w-3.5 fill-current" /></span>
+              {video.durationSeconds && <span className="absolute bottom-1 right-1 rounded bg-[#052E27]/85 px-1.5 py-0.5 text-[10px] text-white">{formatDuration(video.durationSeconds)}</span>}
+            </span>
+            <span className="min-w-0 self-center"><span className="block line-clamp-2 text-[13.5px] font-bold leading-snug">{video.title}</span><span className="mt-1 block line-clamp-1 text-[11.5px] text-muted-foreground">{video.categories[0] ?? video.author}{video.durationSeconds ? ` · ${formatDuration(video.durationSeconds)}` : ""}</span></span>
+          </Link>
+        ))}
+      </div>
+
+      {/* Original desktop grid */}
+      <div className="hidden gap-5 sm:grid-cols-2 lg:grid lg:grid-cols-3 xl:grid-cols-4">
         {filtered.map((video) => {
           const booked = isBookmarked("media", video.id)
           return (

@@ -1,0 +1,197 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import Link from "next/link"
+import { AlarmClock, ArrowRight, BedDouble, ChevronRight, Landmark, Moon, MoonStar, Plane, Pointer, Repeat, RotateCcw, Sparkles, Sun } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { ADHKAR_PROGRESS_EVENT, ADHKAR_PROGRESS_STORAGE_KEY, readAdhkarProgress } from "@/lib/utils/adhkar-progress"
+
+interface AdhkarCategory {
+  name: string
+  description: string
+  count: number
+}
+
+interface AdhkarMobileLandingProps {
+  categories: AdhkarCategory[]
+  progressItems: Array<{ id: string; slot: "asubuhi" | "jioni"; count: number }>
+}
+
+const otherIcons: Record<string, { icon: LucideIcon; tint: string; color: string }> = {
+  Sala: { icon: Landmark, tint: "#DDF0E7", color: "#0B5D4B" },
+  "Baada ya Sala": { icon: Repeat, tint: "#DCEFEF", color: "#1D7A7A" },
+  Tahajjud: { icon: MoonStar, tint: "#E8E2F3", color: "#5C4A9C" },
+  "Kabla ya Kulala": { icon: BedDouble, tint: "#E3ECF6", color: "#2F5D8C" },
+  Kuamka: { icon: AlarmClock, tint: "#F7ECCF", color: "#9A7516" },
+  Safari: { icon: Plane, tint: "#E3ECF6", color: "#2F5D8C" },
+}
+
+function AdhkarFeature({ evening, completed, total }: { evening: boolean; completed: number; total: number }) {
+  const title = evening ? "Adhkar za Jioni" : "Adhkar za Asubuhi"
+  const href = `/adhkar/${evening ? "Jioni" : "Asubuhi"}`
+  const percent = total > 0 ? Math.round((completed / total) * 100) : 0
+  return (
+    <Link
+      href={href}
+      className="relative mb-3 flex min-h-[132px] items-center gap-4 overflow-hidden rounded-[22px] p-[18px] text-white shadow-[0_10px_24px_rgba(5,46,39,0.18)] outline-none transition-transform active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[#C8A04A]"
+      style={{ background: evening ? "linear-gradient(135deg,#0B3B5A,#052E27)" : "linear-gradient(125deg,#D8B25C,#5E9A6B 58%,#0B5D4B)" }}
+    >
+      <span aria-hidden="true" className="absolute -right-8 -top-10 h-36 w-36 rounded-full border border-white/10" />
+      <span aria-hidden="true" className="absolute -right-2 -top-4 h-24 w-24 rounded-full border border-white/10" />
+      <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15">
+        {evening ? <Moon className="h-6 w-6 text-[#F3E7C6]" /> : <Sun className="h-6 w-6 text-[#FFF2C9]" />}
+      </span>
+      <span className="relative min-w-0 flex-1">
+        <span className="font-fraunces block text-[21px] font-bold leading-tight">{title}</span>
+        <span className="mt-1 block text-[12px] text-white/85">{evening ? "Baada ya Alasiri hadi Magharibi" : "Baada ya Alfajiri hadi jua lipande"}</span>
+        <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-white/95">Adhkar {total} <ArrowRight className="h-3.5 w-3.5" /></span>
+      </span>
+      <span aria-label={`${completed} kati ya ${total} adhkar zimekamilika`} className="relative grid h-[64px] w-[64px] shrink-0 place-items-center rounded-full p-[3px] text-center" style={{ background: `conic-gradient(#fff ${percent}%,rgba(255,255,255,0.28) ${percent}% 100%)` }}>
+        <span className="grid h-full w-full place-items-center rounded-full bg-[#052E27]/25 font-fraunces text-[13px] font-bold leading-none">{completed}/{total}</span>
+      </span>
+    </Link>
+  )
+}
+
+export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileLandingProps) {
+  const [count, setCount] = useState(0)
+  const [target, setTarget] = useState(33)
+  const [celebrationOpen, setCelebrationOpen] = useState(false)
+  const [progress, setProgress] = useState<Record<string, number>>({})
+  const [tasbihReady, setTasbihReady] = useState(false)
+  const morningItems = progressItems.filter((item) => item.slot === "asubuhi")
+  const eveningItems = progressItems.filter((item) => item.slot === "jioni")
+  const completedItems = (items: typeof progressItems) => items.filter((item) => (progress[item.id] ?? 0) >= item.count).length
+  const morningCompleted = completedItems(morningItems)
+  const eveningCompleted = completedItems(eveningItems)
+  const other = categories.filter((category) => !["Asubuhi", "Jioni"].includes(category.name))
+
+  useEffect(() => {
+    const refresh = () => setProgress(readAdhkarProgress())
+    const syncStorage = (event: StorageEvent) => {
+      if (event.key === ADHKAR_PROGRESS_STORAGE_KEY) refresh()
+    }
+    refresh()
+    window.addEventListener(ADHKAR_PROGRESS_EVENT, refresh)
+    window.addEventListener("storage", syncStorage)
+    return () => {
+      window.removeEventListener(ADHKAR_PROGRESS_EVENT, refresh)
+      window.removeEventListener("storage", syncStorage)
+    }
+  }, [])
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem("tafakuri-tasbih-state") ?? "null") as { count?: unknown; target?: unknown } | null
+      const restoredTarget = typeof stored?.target === "number" && Number.isInteger(stored.target) && stored.target >= 1 && stored.target <= 10000
+        ? stored.target
+        : 33
+      const restoredCount = typeof stored?.count === "number" && Number.isFinite(stored.count) ? stored.count : 0
+      setTarget(restoredTarget)
+      setCount(Math.min(restoredTarget, Math.max(0, Math.floor(restoredCount))))
+    } catch {
+      // Keep the default 0/33 when browser storage is unavailable.
+    } finally {
+      setTasbihReady(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!tasbihReady) return
+    try {
+      window.localStorage.setItem("tafakuri-tasbih-state", JSON.stringify({ count, target }))
+    } catch {
+      // Tasbih remains usable even when browser storage is unavailable.
+    }
+  }, [count, target, tasbihReady])
+
+  const handleTasbihTap = () => {
+    if (count >= target) return
+    const next = count + 1
+    setCount(next)
+    if (next === target) setCelebrationOpen(true)
+  }
+
+  const handleTargetChange = (value: number) => {
+    setTarget(value)
+    setCount(0)
+    setCelebrationOpen(false)
+  }
+
+  return (
+    <div className="lg:hidden">
+      <div className="relative z-10 -mt-[56px]">
+        <AdhkarFeature evening={false} completed={morningCompleted} total={morningItems.length} />
+        <AdhkarFeature evening completed={eveningCompleted} total={eveningItems.length} />
+      </div>
+
+      <section className="mt-6">
+        <h2 className="font-fraunces text-[21px] font-bold">Adhkar nyingine</h2>
+        <div className="mt-3 space-y-2">
+          {other.map((category) => {
+            const visual = otherIcons[category.name] ?? { icon: Sparkles, tint: "#E8E2F3", color: "#5C4A9C" }
+            const Icon = visual.icon
+            return (
+              <Link key={category.name} href={`/adhkar/${encodeURIComponent(category.name)}`} className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-border bg-white px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[13px]" style={{ backgroundColor: visual.tint }}><Icon aria-hidden="true" className="h-5 w-5" style={{ color: visual.color }} /></span>
+                <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-bold">{category.name}</span><span className="text-xs text-muted-foreground">Adhkar {category.count}</span></span>
+                <ChevronRight aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="mt-6">
+        <h2 className="font-fraunces text-[21px] font-bold">Tasbih</h2>
+        <div className="mt-3 rounded-[24px] border border-border bg-white p-5">
+          <p className="arabic-text text-center text-[34px] leading-[1.7] text-[#052E27]" dir="rtl">سُبْحَانَ اللَّهِ</p>
+          <p className="text-center text-sm text-muted-foreground">Ametakasika Allah</p>
+          <button
+            type="button"
+            onClick={handleTasbihTap}
+            aria-label={`Tasbih: ${count} kati ya ${target}. Gusa duara kuongeza hesabu`}
+            aria-live="polite"
+            disabled={!tasbihReady || count >= target}
+            className="mx-auto my-4 grid h-[156px] w-[156px] select-none place-items-center rounded-full p-[8px] shadow-[0_0_0_3px_rgba(255,255,255,1),0_0_0_5px_rgba(200,160,74,0.6),0_16px_32px_rgba(5,46,39,0.3)] transition-transform duration-150 ease-out touch-manipulation hover:scale-[1.02] active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 disabled:opacity-90"
+            style={{ background: `conic-gradient(#C8A04A ${Math.min(100, (count / target) * 100)}%, #E4EBE5 0)` }}
+          >
+            <span className={`grid h-full w-full place-items-center rounded-full bg-white font-fraunces font-bold leading-none text-primary shadow-[inset_0_2px_10px_rgba(5,46,39,0.12)] ${target >= 100 ? "text-[28px]" : "text-[36px]"}`}>{count}/{target}</span>
+          </button>
+          <p className="mx-auto inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#F1F4EE] px-3 py-2 text-center text-xs font-semibold text-primary">
+            <Pointer aria-hidden="true" className="h-3.5 w-3.5" />
+            Gusa duara kuhesabu · lengo {target}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-dashed border-border pt-3">
+            <Button type="button" variant="secondary" onClick={() => setCount(0)} className="min-h-11 rounded-full px-4">
+              <RotateCcw className="mr-1.5 h-4 w-4" /> Anza upya
+            </Button>
+            <label className="flex min-h-11 items-center gap-2 rounded-full bg-[#F1F4EE] px-3 text-xs font-semibold text-primary">
+              Lengo
+              <select aria-label="Chagua lengo la tasbih" value={target} onChange={(event) => handleTargetChange(Number(event.target.value))} className="min-h-9 rounded-full border-0 bg-white px-2 text-xs font-bold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                {[33, 100, 1000].map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <Dialog open={celebrationOpen} onOpenChange={setCelebrationOpen}>
+        <DialogContent className="max-w-sm rounded-[24px] border-[#DCE5DE] p-6">
+          <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#F7ECCF] text-[#9A7516]">
+            <Sparkles className="h-7 w-7" />
+          </div>
+          <div className="text-center">
+            <DialogTitle className="font-fraunces text-2xl text-[#11302A]">Alhamdulillah! Hongera!</DialogTitle>
+            <DialogDescription className="mt-3 text-sm leading-relaxed text-[#5E7A72]">
+              Umefikisha lengo lako la tasbih la {target}. Mwenyezi Mungu akubali dhikri yako, akupe utulivu moyoni na akuongezee kheri. Aamiin.
+            </DialogDescription>
+          </div>
+          <Button type="button" onClick={() => setCelebrationOpen(false)} className="min-h-11 w-full rounded-full">Aamiin</Button>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}

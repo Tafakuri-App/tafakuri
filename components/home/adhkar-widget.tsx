@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, useCallback } from "react"
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore, type TouchEvent } from "react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -12,6 +12,7 @@ import { CopyActionsSheet } from "@/components/ui/copy-actions-sheet"
 import { useToast } from "@/hooks/use-toast"
 import { useBookmarks } from "@/hooks/use-bookmarks"
 import { createClient } from "@/lib/supabase/client"
+import { cn } from "@/lib/utils"
 import { getDB } from "@/lib/offline/db"
 import { mapAdhkar } from "@/lib/mappers"
 import type { Adhkar } from "@/lib/types"
@@ -20,15 +21,35 @@ import { DEFAULT_ROTATION_SETTINGS, getAdhkarRotateSeconds, getAdhkarSlot, type 
 import { getActiveOccasionItemIds } from "@/lib/utils/occasions"
 import { downloadCanvasAsImage, drawShareImage } from "@/lib/utils/share-image"
 
-interface AdhkarWidgetProps {
-  rotationSettings?: RotationSettings
+const MOBILE_MEDIA_QUERY = "(max-width: 1023.98px)"
+
+function subscribeToViewport(onChange: () => void) {
+  const query = window.matchMedia(MOBILE_MEDIA_QUERY)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
 }
 
-export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: AdhkarWidgetProps) {
+function getIsMobileViewport() {
+  return window.matchMedia(MOBILE_MEDIA_QUERY).matches
+}
+
+function useIsMobileViewport() {
+  return useSyncExternalStore(subscribeToViewport, getIsMobileViewport, () => false)
+}
+
+interface AdhkarWidgetProps {
+  rotationSettings?: RotationSettings
+  /** Tight single-column layout for the mobile home carousel slide. */
+  compact?: boolean
+  initialSlot?: "asubuhi" | "jioni"
+}
+
+export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS, compact = false, initialSlot }: AdhkarWidgetProps) {
   const { toast } = useToast()
   const { isBookmarked, toggleBookmark } = useBookmarks()
+  const isMobileViewport = useIsMobileViewport()
 
-  const [slot, setSlot] = useState<"asubuhi" | "jioni">(() => getAdhkarSlot(rotationSettings))
+  const [slot, setSlot] = useState<"asubuhi" | "jioni">(() => initialSlot ?? getAdhkarSlot(rotationSettings))
   const rotateMs = getAdhkarRotateSeconds(rotationSettings, slot) * 1000
   const [adhkarList, setAdhkarList] = useState<Adhkar[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -36,6 +57,7 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: A
   const [occasionName, setOccasionName] = useState<string | null>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const touchStartXRef = useRef<number | null>(null)
 
   // Load adhkar — an active occasion's pool (e.g. Ramadhani) takes priority
   // over the normal asubuhi/jioni slot rotation, falling back automatically
@@ -44,6 +66,8 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: A
   // working with the last synced content.
   const [loading, setLoading] = useState(true)
   useEffect(() => {
+    if (compact !== isMobileViewport) return
+
     let active = true
     const supabase = createClient()
 
@@ -106,7 +130,7 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: A
     return () => {
       active = false
     }
-  }, [slot])
+  }, [slot, compact, isMobileViewport])
 
   // Auto-rotate. The per-second countdown lives in its own child component
   // (RotationCountdown below) so this interval — and this re-render — only
@@ -115,6 +139,7 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: A
   // low-end devices, showing up as repaint/ghosting artifacts on the
   // bottom icon row.
   useEffect(() => {
+    if (compact !== isMobileViewport) return
     if (!adhkarList.length) return
     if (intervalRef.current) clearInterval(intervalRef.current)
 
@@ -125,7 +150,7 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: A
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current)
     }
-  }, [adhkarList, rotateMs])
+  }, [adhkarList, rotateMs, compact, isMobileViewport, currentIndex])
 
   const adhkar = adhkarList[currentIndex]
 
@@ -134,6 +159,17 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: A
   }
   const handleNext = () => {
     setCurrentIndex((i) => (i + 1) % adhkarList.length)
+  }
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    touchStartXRef.current = event.touches[0]?.clientX ?? null
+  }
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const startX = touchStartXRef.current
+    touchStartXRef.current = null
+    const endX = event.changedTouches[0]?.clientX
+    if (startX == null || endX == null) return
+    if (endX - startX <= -48) handleNext()
+    if (endX - startX >= 48) handlePrev()
   }
 
   const bookmarked = adhkar ? isBookmarked("adhkar", adhkar.id) : false
@@ -190,22 +226,28 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: A
 
   if (loading) {
     return (
-      <Card className="overflow-hidden border-primary/20 shadow-lg" aria-busy="true">
-        <CardHeader className="pb-3 bg-gradient-to-br from-primary/10 to-primary/5">
-          <Skeleton className="h-6 w-56" />
-          <div className="flex items-center gap-2 mt-2">
+      <Card
+        className={cn(
+          "overflow-hidden border-primary/20 shadow-lg max-lg:rounded-[18px]",
+          compact && "max-lg:gold-bar max-lg:gap-3 max-lg:py-4 max-lg:border-[#DCE5DE] max-lg:shadow-[0_2px_10px_rgba(5,46,39,0.05)]",
+        )}
+        aria-busy="true"
+      >
+        <CardHeader className="pb-3 bg-gradient-to-br from-primary/10 to-primary/5 max-lg:px-4 max-lg:pt-3.5 max-lg:pb-2">
+          <Skeleton className="h-6 w-56 max-lg:h-5 max-lg:w-40" />
+          <div className="flex items-center gap-2 mt-2 max-lg:hidden">
             <Skeleton className="h-7 w-20 rounded-md" />
             <Skeleton className="h-7 w-20 rounded-md" />
           </div>
-          <Skeleton className="h-1.5 w-full mt-2 rounded-full" />
+          <Skeleton className="h-1.5 w-full mt-2 rounded-full max-lg:hidden" />
         </CardHeader>
-        <CardContent className="p-5">
-          <div className="grid gap-5 lg:grid-cols-2">
-            <div className="space-y-4">
+        <CardContent className="p-5 max-lg:p-4">
+          <div className="grid gap-5 lg:grid-cols-2 max-lg:gap-3">
+            <div className="space-y-4 max-lg:space-y-2.5">
               <Skeleton className="mx-auto h-28 w-full max-w-md rounded-xl" />
               <Skeleton className="h-5 w-3/4" />
             </div>
-            <div className="space-y-3">
+            <div className="space-y-3 max-lg:space-y-2">
               <Skeleton className="h-4 w-1/2" />
               <Skeleton className="h-16 w-full rounded-lg" />
               <div className="grid grid-cols-3 gap-1.5">
@@ -223,31 +265,39 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: A
   if (!adhkar) return null
 
   return (
-    <Card className="overflow-hidden border-primary/20 shadow-lg" ref={cardRef}>
-      <CardHeader className="pb-3 bg-gradient-to-br from-primary/10 to-primary/5">
+    <Card
+      className={cn(
+        "touch-pan-y overflow-hidden border-primary/20 shadow-lg max-lg:rounded-[18px]",
+        compact && "max-lg:gold-bar max-lg:gap-3 max-lg:py-4 max-lg:border-[#DCE5DE] max-lg:shadow-[0_2px_10px_rgba(5,46,39,0.05)]",
+      )}
+      ref={cardRef}
+      onTouchStart={compact ? handleTouchStart : undefined}
+      onTouchEnd={compact ? handleTouchEnd : undefined}
+    >
+      <CardHeader className="pb-3 bg-gradient-to-br from-primary/10 to-primary/5 max-lg:bg-transparent max-lg:px-4 max-lg:pb-1 max-lg:pt-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             {occasionName ? (
-              <Sparkles className="h-5 w-5 text-primary flex-shrink-0" />
+              <Sparkles className="h-5 w-5 text-primary flex-shrink-0 max-lg:h-4 max-lg:w-4" />
             ) : slot === "asubuhi" ? (
-              <Sun className="h-5 w-5 text-amber-500 flex-shrink-0" />
+              <Sun className="h-5 w-5 text-amber-500 flex-shrink-0 max-lg:h-4 max-lg:w-4" />
             ) : (
-              <Moon className="h-5 w-5 text-indigo-400 flex-shrink-0" />
+              <Moon className="h-5 w-5 text-indigo-400 flex-shrink-0 max-lg:h-4 max-lg:w-4" />
             )}
-            <span className="font-bold text-lg truncate">
+        <span className="font-bold text-lg truncate max-lg:text-[15px]">
               {occasionName ? `Adhkar za ${occasionName}` : `Adhkar za ${slot === "asubuhi" ? "Asubuhi" : "Jioni"}`}
             </span>
           </div>
-          <Badge variant="outline" className="text-xs flex-shrink-0">
+          <Badge variant="outline" className="text-xs flex-shrink-0 max-lg:rounded-full max-lg:border-0 max-lg:bg-[#E4F0EA] max-lg:font-bold max-lg:text-primary">
             {currentIndex + 1} / {adhkarList.length}
           </Badge>
         </div>
-        {!occasionName && (
-          <div className="flex items-center gap-2 mt-2">
+        {!occasionName && !compact && (
+          <div className="flex items-center gap-2 mt-2 max-lg:mt-2.5">
             <Button
               variant={slot === "asubuhi" ? "default" : "outline"}
               size="sm"
-              className="h-7 text-xs flex-1 sm:flex-none"
+              className="h-7 text-xs flex-1 sm:flex-none max-lg:rounded-full max-lg:px-3.5"
               onClick={() => setSlot("asubuhi")}
             >
               <Sun className="h-3 w-3 mr-1" />
@@ -256,14 +306,14 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: A
             <Button
               variant={slot === "jioni" ? "default" : "outline"}
               size="sm"
-              className="h-7 text-xs flex-1 sm:flex-none"
+              className="h-7 text-xs flex-1 sm:flex-none max-lg:rounded-full max-lg:px-3.5"
               onClick={() => setSlot("jioni")}
             >
               <Moon className="h-3 w-3 mr-1" />
               Jioni
             </Button>
             <Link href={`/adhkar/${slot === "asubuhi" ? "Asubuhi" : "Jioni"}`} className="ml-auto">
-              <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-muted-foreground">
+              <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-muted-foreground max-lg:text-[12px] max-lg:font-bold max-lg:text-primary">
                 Tazama Zote
                 <ArrowRight className="h-3 w-3" />
               </Button>
@@ -271,46 +321,60 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: A
           </div>
         )}
         {/* 10-min rotation progress */}
-        <RotationCountdown
-          rotateMs={rotateMs}
-          resetKey={`${slot}-${currentIndex}`}
-          label={`Inabadilika kila sekunde ${rotateMs / 1000}`}
-        />
+        {compact ? (
+          <RotationCountdown
+            rotateMs={rotateMs}
+            resetKey={`${slot}-${currentIndex}`}
+            label="Telezesha kushoto · inayofuata"
+            compact
+          />
+        ) : <div className="max-lg:hidden">
+          <RotationCountdown
+            rotateMs={rotateMs}
+            resetKey={`${slot}-${currentIndex}`}
+            label={`Inabadilika kila sekunde ${rotateMs / 1000}`}
+          />
+        </div>}
       </CardHeader>
 
-      <CardContent className="p-5">
-        <div className="grid gap-5 lg:grid-cols-2">
+      <CardContent className="p-5 max-lg:px-4 max-lg:pb-0 max-lg:pt-2">
+        <div className="grid gap-5 lg:grid-cols-2 max-lg:gap-3">
           {/* Left: Arabic text + translation */}
-          <div className="space-y-4">
-            <div className="text-center bg-muted/30 rounded-xl p-5 border border-border/50">
+          <div className="space-y-4 max-lg:space-y-2.5">
+            <div className="text-center bg-muted/30 rounded-xl p-5 border border-border/50 max-lg:border-[#DCE5DE] max-lg:bg-[#F7F9F5] max-lg:p-3.5">
               <p
-                className="arabic-text text-foreground leading-loose mb-3"
-                style={{ fontSize: "1.45rem", direction: "rtl" }}
+                className={cn(
+                  "arabic-text text-foreground leading-loose mb-3 text-[1.45rem] max-lg:mb-1.5 max-lg:text-[21px] max-lg:leading-[1.9] max-lg:text-[#052E27]",
+                  compact && "max-lg:mb-1.5 max-lg:text-[19px] max-lg:leading-[1.9]",
+                )}
+                style={{ direction: "rtl" }}
               >
                 {adhkar.arabicText}
               </p>
-              <p className="text-sm text-muted-foreground italic">{adhkar.transliteration}</p>
+              <p className="text-sm text-muted-foreground italic max-lg:text-xs">{adhkar.transliteration}</p>
             </div>
-            <p className="text-base leading-relaxed text-foreground">{adhkar.swahiliTranslation}</p>
+            <p className="text-base leading-relaxed text-foreground max-lg:text-sm">
+              {adhkar.swahiliTranslation}
+            </p>
           </div>
 
           {/* Right: meta, benefit, actions */}
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap gap-3 text-sm text-muted-foreground lg:border-t lg:pt-3">
+          <div className="flex flex-col gap-4 max-lg:gap-2.5">
+            <div className="flex flex-wrap gap-3 text-sm text-muted-foreground lg:border-t lg:pt-3 max-lg:text-xs">
               <span><span className="font-medium text-foreground">Mara:</span> {adhkar.count}x</span>
               <span className="hidden sm:inline">•</span>
               <span><span className="font-medium text-foreground">Chanzo:</span> {adhkar.reference}</span>
             </div>
 
-            <div className="bg-muted border border-border rounded-lg p-3">
-              <p className="text-sm text-muted-foreground leading-relaxed">
+            <div className="bg-muted border border-border rounded-lg p-3 max-lg:border-[#DCE5DE] max-lg:bg-[#F1F4EE] max-lg:p-2.5">
+              <p className="text-sm text-muted-foreground leading-relaxed max-lg:text-xs">
                 <span className="font-semibold text-primary">Faida: </span>
                 {adhkar.benefit}
               </p>
             </div>
 
             {/* Navigation + Actions */}
-            <div className="flex flex-col gap-2 mt-auto">
+            <div className="mt-auto flex flex-col gap-2">
               <div className="grid grid-cols-3 gap-1.5">
                 <Button variant="outline" size="sm" onClick={handleBookmark} className="bg-transparent text-xs px-1">
                   {bookmarked ? <BookmarkCheck className="h-3.5 w-3.5 sm:mr-1 text-primary" /> : <Bookmark className="h-3.5 w-3.5 sm:mr-1" />}
@@ -354,23 +418,27 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS }: A
 // Isolated so the once-per-second tick only re-renders this small block —
 // not the whole card (icons, Dialog, etc.), which was causing repaint
 // artifacts on low-end devices.
-function RotationCountdown({ rotateMs, resetKey, label }: { rotateMs: number; resetKey: string; label: string }) {
+function RotationCountdown({ rotateMs, resetKey, label, compact = false }: { rotateMs: number; resetKey: string; label: string; compact?: boolean }) {
   const [timeLeft, setTimeLeft] = useState(rotateMs)
+  const isMobileViewport = useIsMobileViewport()
 
   useEffect(() => {
+    if (isMobileViewport !== compact) return
     setTimeLeft(rotateMs)
     const tick = setInterval(() => {
       setTimeLeft((t) => Math.max(0, t - 1000))
     }, 1000)
     return () => clearInterval(tick)
-  }, [resetKey, rotateMs])
+  }, [resetKey, rotateMs, isMobileViewport, compact])
 
-  const progressPct = Math.round(((rotateMs - timeLeft) / rotateMs) * 100)
+  const progressPct = rotateMs > 0
+    ? Math.round(((compact ? timeLeft : rotateMs - timeLeft) / rotateMs) * 100)
+    : 0
   const minutesLeft = Math.floor(timeLeft / 60000)
   const secondsLeft = Math.floor((timeLeft % 60000) / 1000)
 
   return (
-    <div className="mt-3 space-y-1">
+    <div className={cn("mt-3 space-y-1", compact && "mt-2 max-lg:px-4")}>
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>{label}</span>
         <span>{minutesLeft}:{String(secondsLeft).padStart(2, "0")} iliyobaki</span>

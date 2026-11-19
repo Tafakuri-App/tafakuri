@@ -10,14 +10,18 @@ export default async function QuranPage() {
   const surahs = (surahRows ?? []).map(mapSurah)
 
   return (
-    <div className="container mx-auto py-6 px-4 max-w-7xl">
-      <PageHeaderCard
-        icon={BookOpen}
-        title="Tafakuri ya Qur'an"
-        description="Soma aya za leo zilizoangaziwa na Tafakuri"
-      />
+    <div className="container mx-auto py-6 px-4 max-w-7xl max-lg:pt-0">
+      <div className="hidden lg:block">
+        <PageHeaderCard
+          icon={BookOpen}
+          title="Qur'ani Tukufu"
+          description="Soma na jifunze Qur'ani kwa Kiswahili"
+          desktopTitle="Tafakuri ya Qur'an"
+          desktopDescription="Soma aya za leo zilizoangaziwa na Tafakuri"
+        />
+      </div>
 
-      <QuranTabs surahs={surahs} />
+      <QuranTabs surahs={surahs} title="Qur'ani Tukufu" description="Soma na jifunze Qur'ani kwa Kiswahili" />
     </div>
   )
 }

@@ -39,8 +39,8 @@ export default async function DuaCategoryPage({ params }: DuaCategoryPageProps) 
   const displayTitle = categoryTitles[decodedCategory] || decodedCategory
 
   return (
-    <div className="container mx-auto py-8 px-4 max-w-4xl">
-      <div className="mb-8">
+    <div className="container mx-auto max-w-4xl px-4 py-8 max-lg:py-0 max-lg:pt-0">
+      <div className="mb-8 hidden lg:block">
         <Link href="/dua">
           <Button variant="ghost" className="mb-4">
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -51,7 +51,16 @@ export default async function DuaCategoryPage({ params }: DuaCategoryPageProps) 
         <p className="text-muted-foreground mt-2">{categoryDuas.length} Dua</p>
       </div>
 
-      <div className="space-y-6">
+      <div className="star-pattern -mx-4 bg-[#052E27] px-4 pb-5 pt-3 text-white lg:hidden">
+        <Link href="/dua" className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-[#C9DDD6] outline-none focus-visible:ring-2 focus-visible:ring-[#C8A04A]">
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+          Dua
+        </Link>
+        <h1 className="font-fraunces mt-2 text-[28px] font-bold leading-tight">{displayTitle}</h1>
+        <p className="mt-1 text-[13px] text-[#C9DDD6]">{categoryDuas.length} dua katika kundi hili</p>
+      </div>
+
+      <div className="space-y-6 max-lg:space-y-3 max-lg:pt-4 max-lg:pb-6">
         {categoryDuas.map((dua) => (
           <DuaCard key={dua.id} dua={dua} showCategory={false} />
         ))}

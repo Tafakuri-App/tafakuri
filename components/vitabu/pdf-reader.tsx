@@ -183,7 +183,7 @@ export function PdfReader({ fileUrl, bookId }: PdfReaderProps) {
                   jumpToPage()
                 }
               }}
-              className="h-7 w-16 px-2 text-center"
+              className="h-7 w-16 px-2 text-center max-lg:h-10 max-lg:w-[72px] max-lg:rounded-xl"
               aria-label="Nenda kwenye ukurasa"
             />
             <span className="text-muted-foreground">/ {numPages}</span>
@@ -192,7 +192,7 @@ export function PdfReader({ fileUrl, bookId }: PdfReaderProps) {
       )}
 
       {/* Canvas */}
-      <div ref={containerRef} className="relative w-full overflow-auto rounded-lg border bg-muted/30 flex justify-center min-h-[300px]">
+      <div ref={containerRef} className="relative flex min-h-[300px] w-full justify-center overflow-auto rounded-lg border bg-muted/30 max-lg:rounded-xl max-lg:border-[#DCE5DE] max-lg:bg-[#F7F9F5]">
         {status === "loading" && (
           <div className="flex items-center justify-center py-24 text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin mr-2" />
@@ -203,22 +203,22 @@ export function PdfReader({ fileUrl, bookId }: PdfReaderProps) {
       </div>
 
       {/* Controls */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={goPrev} disabled={pageNum <= 1} className="gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 max-lg:grid max-lg:grid-cols-2">
+        <div className="flex items-center gap-2 max-lg:grid max-lg:grid-cols-2">
+          <Button variant="outline" size="sm" onClick={goPrev} disabled={pageNum <= 1} aria-label="Ukurasa uliotangulia" className="gap-1 max-lg:min-h-11 max-lg:w-full max-lg:rounded-xl max-lg:px-0">
             <ChevronLeft className="h-4 w-4" />
-            Iliyotangulia
+            <span className="max-lg:hidden">Iliyotangulia</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={goNext} disabled={pageNum >= numPages} className="gap-1">
-            Inayofuata
+          <Button variant="outline" size="sm" onClick={goNext} disabled={pageNum >= numPages} aria-label="Ukurasa unaofuata" className="gap-1 max-lg:min-h-11 max-lg:w-full max-lg:rounded-xl max-lg:px-0">
             <ChevronRight className="h-4 w-4" />
+            <span className="max-lg:hidden">Inayofuata</span>
           </Button>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={zoomOut} className="h-8 w-8" aria-label="Punguza ukubwa">
+        <div className="flex items-center gap-2 max-lg:grid max-lg:grid-cols-2">
+          <Button variant="outline" size="icon" onClick={zoomOut} className="h-8 w-8 max-lg:h-11 max-lg:w-full max-lg:rounded-xl" aria-label="Punguza ukubwa">
             <ZoomOut className="h-3.5 w-3.5" />
           </Button>
-          <Button variant="outline" size="icon" onClick={zoomIn} className="h-8 w-8" aria-label="Ongeza ukubwa">
+          <Button variant="outline" size="icon" onClick={zoomIn} className="h-8 w-8 max-lg:h-11 max-lg:w-full max-lg:rounded-xl" aria-label="Ongeza ukubwa">
             <ZoomIn className="h-3.5 w-3.5" />
           </Button>
         </div>

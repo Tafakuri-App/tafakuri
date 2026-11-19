@@ -5,6 +5,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { CategoryBadges } from "@/components/ui/category-badges"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { MobileSearchField } from "@/components/ui/mobile-search-field"
 import { Play, Search, Share2, Youtube } from "lucide-react"
 import { shareContent } from "@/lib/utils/share"
 import type { YoutubeChannel } from "@/lib/types"
@@ -13,10 +14,15 @@ import Link from "next/link"
 
 interface YoutubeChannelGridProps {
   channels: YoutubeChannel[]
+  searchQuery?: string
+  onSearchQueryChange?: (value: string) => void
+  hideMobileSearch?: boolean
 }
 
-export function YoutubeChannelGrid({ channels }: YoutubeChannelGridProps) {
-  const [search, setSearch] = useState("")
+export function YoutubeChannelGrid({ channels, searchQuery, onSearchQueryChange, hideMobileSearch = false }: YoutubeChannelGridProps) {
+  const [localSearch, setLocalSearch] = useState("")
+  const search = searchQuery ?? localSearch
+  const setSearch = onSearchQueryChange ?? setLocalSearch
 
   const filtered = useMemo(() => {
     return channels.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()))
@@ -28,15 +34,26 @@ export function YoutubeChannelGrid({ channels }: YoutubeChannelGridProps) {
 
   return (
     <>
-      <div className="relative mb-6">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Tafuta kituo..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-9"
-        />
-      </div>
+      {!hideMobileSearch && (
+        <>
+          <div className="relative mb-6 hidden lg:block">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Tafuta kituo..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <MobileSearchField
+            value={search}
+            onValueChange={setSearch}
+            label="Tafuta kituo cha YouTube"
+            placeholder="Tafuta kituo..."
+            className="mb-4 lg:hidden"
+          />
+        </>
+      )}
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {filtered.map((channel) => (

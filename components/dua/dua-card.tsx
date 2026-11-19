@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Bookmark, BookmarkCheck, Share2, Copy } from "lucide-react"
 import { useBookmarks } from "@/hooks/use-bookmarks"
 import { useToast } from "@/hooks/use-toast"
-import { shareContent, copyToClipboard } from "@/lib/utils/share"
+import { shareContentWithFallback, copyToClipboard } from "@/lib/utils/share"
 import type { Dua } from "@/lib/types"
 
 interface DuaCardProps {
@@ -33,11 +33,16 @@ export function DuaCard({ dua, showCategory = true }: DuaCardProps) {
   const handleShare = async () => {
     const text = `${dua.arabicText}\n\n${dua.swahiliTranslation}\n\n${dua.transliteration ? `(${dua.transliteration})\n\n` : ""}Tukio: ${dua.occasion}${dua.reference ? `\nChanzo: ${dua.reference}` : ""}`
 
-    const shared = await shareContent("Dua", text)
-    if (!shared) {
+    const result = await shareContentWithFallback("Dua", text)
+    if (result === "shared") {
+      toast({ title: "Dua imeshirikiwa" })
+    } else if (result === "copied") {
+      toast({ title: "Dua imenakiliwa", description: "Maandishi yako tayari kushirikiwa." })
+    } else if (result === "failed") {
       toast({
-        title: "Kushiriki hakuwezekani",
-        description: "Kifaa chako hakitumii kipengele cha kushiriki",
+        title: "Kushiriki kumeshindikana",
+        description: "Tafadhali jaribu tena.",
+        variant: "destructive",
       })
     }
   }
@@ -61,22 +66,23 @@ export function DuaCard({ dua, showCategory = true }: DuaCardProps) {
   }
 
   return (
-    <Card className="overflow-hidden border border-primary/10 shadow-sm hover:shadow-md transition-shadow">
-      <CardContent className="p-6">
-        <div className="flex justify-end mb-4">
+    <Card className="overflow-hidden border border-primary/10 shadow-sm transition-shadow hover:shadow-md max-lg:gold-bar max-lg:rounded-[20px] max-lg:border-[#DCE5DE] max-lg:shadow-[0_4px_14px_rgba(5,46,39,0.06)]">
+      <CardContent className="p-6 max-lg:p-4">
+        <div className="mb-4 flex justify-end max-lg:mb-2">
           <Button
             variant="ghost"
             size="icon"
             onClick={handleBookmark}
-            className="h-9 w-9"
+            aria-pressed={bookmarked}
+            className="h-9 w-9 transition-colors max-lg:h-11 max-lg:w-11"
             aria-label={bookmarked ? "Ondoa alama" : "Weka alama"}
           >
             {bookmarked ? <BookmarkCheck className="h-5 w-5 text-primary" /> : <Bookmark className="h-5 w-5" />}
           </Button>
         </div>
 
-        <div className="space-y-5">
-          <p className="arabic-text text-foreground leading-loose text-2xl text-right">{dua.arabicText}</p>
+        <div className="space-y-5 max-lg:space-y-3">
+          <p className="arabic-text text-center text-2xl leading-loose text-foreground max-lg:text-[30px] max-lg:leading-[1.9] max-lg:text-[#052E27]" dir="rtl">{dua.arabicText}</p>
 
           {dua.transliteration && (
             <p className="text-sm italic text-muted-foreground bg-muted/30 p-3 rounded-lg">{dua.transliteration}</p>
@@ -98,12 +104,12 @@ export function DuaCard({ dua, showCategory = true }: DuaCardProps) {
           )}
         </div>
 
-        <div className="flex items-center gap-3 mt-5">
-          <Button variant="outline" size="sm" onClick={handleCopy} className="flex-1 bg-transparent">
+        <div className="mt-5 flex items-center gap-3 max-lg:gap-2">
+          <Button variant="outline" size="sm" onClick={handleCopy} className="flex-1 bg-transparent max-lg:min-h-11 max-lg:rounded-full">
             <Copy className="mr-2 h-4 w-4" />
             Nakili
           </Button>
-          <Button variant="outline" size="sm" onClick={handleShare} className="flex-1 bg-transparent">
+          <Button variant="outline" size="sm" onClick={handleShare} className="flex-1 bg-transparent max-lg:min-h-11 max-lg:rounded-full">
             <Share2 className="mr-2 h-4 w-4" />
             Shiriki
           </Button>

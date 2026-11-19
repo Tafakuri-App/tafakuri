@@ -12,6 +12,7 @@ import { InstallBanner } from "@/components/pwa/install-banner"
 import { ContentPrecache } from "@/components/pwa/content-precache"
 import { OfflineSync } from "@/components/pwa/offline-sync"
 import { ThemeProvider } from "@/components/theme-provider"
+import { TouchActivation } from "@/components/layout/touch-activation"
 import { AutoTheme } from "@/components/auto-theme"
 import { createClient } from "@/lib/supabase/server"
 import { mapRotationSettings } from "@/lib/mappers"
@@ -73,13 +74,14 @@ export default async function RootLayout({
     <html lang="sw" dir="ltr" translate="no" suppressHydrationWarning>
       <body className={`${geist.variable} ${amiri.variable} font-sans antialiased pb-nav-safe`}>
         <ThemeProvider attribute="class" defaultTheme="light" disableTransitionOnChange>
+          <TouchActivation />
           <SplashScreen />
           <AutoTheme sunrise={settings.sunriseTime} sunset={settings.sunsetTime} />
           <Header prayerOffsets={prayerOffsets} />
           <main className="min-h-[calc(100dvh-4rem)]">{children}</main>
           <Footer />
           <Toaster />
-          <BottomNav prayerOffsets={prayerOffsets} />
+          <BottomNav />
           <Analytics />
           <ServiceWorkerRegister />
           <ContentPrecache />

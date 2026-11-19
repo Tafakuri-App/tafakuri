@@ -1,4 +1,5 @@
 import { AdhkarCollectionCard } from "@/components/adhkar/adhkar-collection-card"
+import { AdhkarMobileLanding } from "@/components/adhkar/adhkar-mobile-landing"
 import { PageHeaderCard } from "@/components/ui/page-header-card"
 import { createClient } from "@/lib/supabase/server"
 import { mapAdhkar } from "@/lib/mappers"
@@ -41,28 +42,37 @@ export default async function AdhkarPage() {
     }))
 
   return (
-    <div className="container mx-auto py-6 px-4 max-w-7xl">
+    <div className="container mx-auto py-6 px-4 max-w-7xl max-lg:pt-0">
       <PageHeaderCard
         icon={Sparkles}
         title="Adhkar"
-        description="Mkusanyiko kamili wa adhkar kwa kila wakati na hali"
+        description="Adhkar za asubuhi, jioni na zaidi"
+        desktopDescription="Mkusanyiko kamili wa adhkar kwa kila wakati na hali"
+        mobileOverlap
       />
 
-      {collections.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {collections.map((collection) => (
-            <AdhkarCollectionCard
-              key={collection.category}
-              title={collection.title}
-              description={collection.description}
-              category={collection.category}
-              count={collection.count}
-            />
-          ))}
-        </div>
-      ) : (
-        <p className="text-center text-muted-foreground py-8">Hakuna adhkar zilizopatikana kwa sasa.</p>
-      )}
+      <AdhkarMobileLanding
+        categories={collections.map(({ category, description, count }) => ({ name: category, description, count }))}
+        progressItems={adhkarList.map(({ id, slot, count }) => ({ id, slot, count }))}
+      />
+
+      <div className="hidden lg:block">
+        {collections.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {collections.map((collection) => (
+              <AdhkarCollectionCard
+                key={collection.category}
+                title={collection.title}
+                description={collection.description}
+                category={collection.category}
+                count={collection.count}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-center text-muted-foreground py-8">Hakuna adhkar zilizopatikana kwa sasa.</p>
+        )}
+      </div>
     </div>
   )
 }

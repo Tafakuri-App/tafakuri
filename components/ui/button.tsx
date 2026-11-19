@@ -53,6 +53,14 @@ function Button({
     loading?: boolean
   }) {
   const Comp = asChild ? Slot : 'button'
+  const content = asChild ? (
+    children
+  ) : (
+    <>
+      {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+      {children}
+    </>
+  )
 
   return (
     <Comp
@@ -62,8 +70,7 @@ function Button({
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >
-      {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
-      {children}
+      {content}
     </Comp>
   )
 }

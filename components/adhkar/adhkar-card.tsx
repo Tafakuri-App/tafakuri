@@ -1,14 +1,15 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Bookmark, BookmarkCheck, Copy, Share2 } from "lucide-react"
+import { Bookmark, BookmarkCheck, Check, Copy, RotateCcw, Share2 } from "lucide-react"
 import { CopyActionsSheet } from "@/components/ui/copy-actions-sheet"
 import { useBookmarks } from "@/hooks/use-bookmarks"
 import { useToast } from "@/hooks/use-toast"
 import { copyToClipboard, shareContent } from "@/lib/utils/share"
 import { drawShareImage, downloadCanvasAsImage } from "@/lib/utils/share-image"
+import { ADHKAR_PROGRESS_EVENT, ADHKAR_PROGRESS_STORAGE_KEY, incrementAdhkarProgress, readAdhkarProgress, writeAdhkarProgress } from "@/lib/utils/adhkar-progress"
 import type { Adhkar } from "@/lib/types"
 
 interface AdhkarCardProps {
@@ -19,6 +20,25 @@ export function AdhkarCard({ adhkar }: AdhkarCardProps) {
   const { isBookmarked, toggleBookmark } = useBookmarks()
   const { toast } = useToast()
   const [downloading, setDownloading] = useState(false)
+  const [repeatCount, setRepeatCount] = useState(0)
+  const [counting, setCounting] = useState(false)
+  const countingRef = useRef(false)
+
+  useEffect(() => {
+    const syncCount = () => {
+      setRepeatCount(Math.min(adhkar.count, readAdhkarProgress()[adhkar.id] ?? 0))
+    }
+    const syncStorage = (event: StorageEvent) => {
+      if (event.key === ADHKAR_PROGRESS_STORAGE_KEY) syncCount()
+    }
+    syncCount()
+    window.addEventListener(ADHKAR_PROGRESS_EVENT, syncCount)
+    window.addEventListener("storage", syncStorage)
+    return () => {
+      window.removeEventListener(ADHKAR_PROGRESS_EVENT, syncCount)
+      window.removeEventListener("storage", syncStorage)
+    }
+  }, [adhkar.count, adhkar.id])
 
   const bookmarked = isBookmarked("adhkar", adhkar.id)
 
@@ -45,6 +65,34 @@ export function AdhkarCard({ adhkar }: AdhkarCardProps) {
     if (!shared) toast({ title: "Kushiriki hakuwezekani", description: "Nakili maandishi badala yake" })
   }
 
+  const incrementRepeat = async () => {
+    if (countingRef.current || repeatCount >= adhkar.count) return
+    countingRef.current = true
+    setCounting(true)
+    try {
+      const result = await incrementAdhkarProgress(adhkar.id, adhkar.count)
+      setRepeatCount(result.count)
+      if (result.completedNow) {
+        toast({ title: "Hongera!", description: "Umekamilisha adhkar hii." })
+      }
+    } finally {
+      countingRef.current = false
+      setCounting(false)
+    }
+  }
+
+  const resetRepeat = async () => {
+    countingRef.current = true
+    setCounting(true)
+    try {
+      await writeAdhkarProgress(adhkar.id, 0)
+      setRepeatCount(0)
+    } finally {
+      countingRef.current = false
+      setCounting(false)
+    }
+  }
+
   const handleDownload = useCallback(async () => {
     setDownloading(true)
     try {
@@ -67,31 +115,53 @@ export function AdhkarCard({ adhkar }: AdhkarCardProps) {
   }, [adhkar, toast])
 
   return (
-    <Card className="overflow-hidden border border-primary/10 shadow-sm hover:shadow-md transition-shadow">
-      <CardContent className="p-6">
-        <div className="flex justify-end mb-4">
+    <Card className="overflow-hidden border border-primary/10 shadow-sm transition-shadow hover:shadow-md max-lg:gold-bar max-lg:rounded-[20px] max-lg:border-[#DCE5DE] max-lg:shadow-[0_4px_14px_rgba(5,46,39,0.06)]">
+      <CardContent className="p-6 max-lg:p-4">
+        <div className="mb-4 flex items-center justify-between gap-2 max-lg:mb-3">
+          <span className="hidden rounded-full bg-[#F7ECCF] px-3 py-1 text-xs font-bold text-[#7A5C16] max-lg:inline-flex">
+            Mara {adhkar.count}x
+          </span>
           <Button
             variant="ghost"
             size="icon"
             onClick={handleBookmark}
-            className="h-9 w-9"
+            className="h-9 w-9 max-lg:h-11 max-lg:w-11"
             aria-label={bookmarked ? "Ondoa alama" : "Weka alama"}
           >
             {bookmarked ? <BookmarkCheck className="h-5 w-5 text-primary" /> : <Bookmark className="h-5 w-5" />}
           </Button>
         </div>
 
-        <div className="space-y-4 text-center">
-          <p className="arabic-text text-foreground leading-loose text-2xl" style={{ direction: "rtl" }}>
-            {adhkar.arabicText}
-          </p>
-          <p className="text-sm text-muted-foreground italic">{adhkar.transliteration}</p>
-          <p className="text-base leading-relaxed text-foreground text-left">{adhkar.swahiliTranslation}</p>
+        <div className="space-y-3">
+          <div className="rounded-2xl border border-border/70 bg-[#F7F9F5] px-4 py-5 text-center max-lg:px-3 max-lg:py-4 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
+            <p className="arabic-text text-2xl leading-loose text-foreground max-lg:text-[24px] max-lg:leading-[1.9] max-lg:text-[#052E27]" dir="rtl">
+              {adhkar.arabicText}
+            </p>
+          </div>
+          <p className="text-center text-sm italic leading-relaxed text-muted-foreground">{adhkar.transliteration}</p>
+          <p className="text-left text-base leading-relaxed text-foreground">{adhkar.swahiliTranslation}</p>
         </div>
 
-        <div className="mt-5 pt-5 border-t flex flex-wrap gap-3 text-sm text-muted-foreground">
-          <span><span className="font-medium text-foreground">Mara:</span> {adhkar.count}x</span>
-          <span>•</span>
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#F1F4EE] p-3 lg:hidden">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-muted-foreground">Rudia adhkar hii</p>
+            <p className="font-fraunces text-xl font-bold text-primary" aria-live="polite">
+              {repeatCount} <span className="font-sans text-sm font-medium text-muted-foreground">/ {adhkar.count}</span>
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button type="button" variant="ghost" size="icon" onClick={resetRepeat} disabled={repeatCount === 0 || counting} aria-label="Anza upya hesabu" className="h-11 w-11 rounded-full">
+              <RotateCcw className="h-4 w-4" />
+            </Button>
+            <Button type="button" onClick={incrementRepeat} disabled={repeatCount >= adhkar.count || counting} className="min-h-11 min-w-11 rounded-full px-4">
+              {repeatCount >= adhkar.count ? <><Check className="mr-1.5 h-4 w-4" /> Imekamilika</> : "Hesabu"}
+            </Button>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-3 border-t border-border pt-5 text-sm text-muted-foreground max-lg:mt-4 max-lg:gap-2 max-lg:pt-4 max-lg:text-xs">
+          <span className="max-lg:hidden"><span className="font-medium text-foreground">Mara:</span> {adhkar.count}x</span>
+          <span className="max-lg:hidden">•</span>
           <span><span className="font-medium text-foreground">Chanzo:</span> {adhkar.reference}</span>
         </div>
 

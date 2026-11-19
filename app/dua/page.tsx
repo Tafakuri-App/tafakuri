@@ -1,4 +1,5 @@
 import { CollectionCard } from "@/components/dua/collection-card"
+import { DuaMobileBrowser } from "@/components/dua/dua-mobile-browser"
 import { PageHeaderCard } from "@/components/ui/page-header-card"
 import { createClient } from "@/lib/supabase/server"
 import { mapDua } from "@/lib/mappers"
@@ -44,28 +45,39 @@ export default async function DuaPage() {
     }))
 
   return (
-    <div className="container mx-auto py-6 px-4 max-w-7xl">
-      <PageHeaderCard
-        icon={HandHeart}
-        title="Dhikr & Du'a"
-        description="Makusanyo ya dua na adhkar zilizopangwa kwa ajili yako"
+    <div className="container mx-auto py-6 px-4 max-w-7xl max-lg:pt-0">
+      <div className="hidden lg:block">
+        <PageHeaderCard
+          icon={HandHeart}
+          title="Dua"
+          description="Dua za kila siku kwa kila hali"
+          desktopTitle="Dhikr & Du'a"
+          desktopDescription="Makusanyo ya dua na adhkar zilizopangwa kwa ajili yako"
+        />
+      </div>
+
+      <DuaMobileBrowser
+        duas={duas}
+        categories={collections.map(({ category, duaCount }) => ({ name: category, count: duaCount }))}
       />
 
-      {collections.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {collections.map((collection) => (
-            <CollectionCard
-              key={collection.category}
-              title={collection.title}
-              description={collection.description}
-              category={collection.category}
-              duaCount={collection.duaCount}
-            />
-          ))}
-        </div>
-      ) : (
-        <p className="text-center text-muted-foreground py-8">Hakuna dua zilizopatikana kwa sasa.</p>
-      )}
+      <div className="hidden lg:block">
+        {collections.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {collections.map((collection) => (
+              <CollectionCard
+                key={collection.category}
+                title={collection.title}
+                description={collection.description}
+                category={collection.category}
+                duaCount={collection.duaCount}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-center text-muted-foreground py-8">Hakuna dua zilizopatikana kwa sasa.</p>
+        )}
+      </div>
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { HadithBrowser } from "@/components/hadith/hadith-browser"
 import { HadithCollectionCard } from "@/components/hadith/hadith-collection-card"
 import { PageHeaderCard } from "@/components/ui/page-header-card"
 import { createClient } from "@/lib/supabase/server"
@@ -24,11 +25,12 @@ export default async function HadithPage() {
   const rotationSettings = rotationRow ? mapRotationSettings(rotationRow) : DEFAULT_ROTATION_SETTINGS
   const contentSlot = getContentSlotIndex(rotationSettings)
 
-  const [, { data: hadithRows }] = await Promise.all([
+  const [{ data: dailyRow }, { data: hadithRows }] = await Promise.all([
     supabase.rpc("get_daily_hadith", { p_slot: contentSlot }),
     supabase.from("hadiths").select("*"),
   ])
 
+  const dailyHadith = dailyRow ? mapHadith(dailyRow) : null
   const hadiths = (hadithRows ?? []).map(mapHadith)
 
   const hadithsByCategory = hadiths.reduce(
@@ -52,28 +54,40 @@ export default async function HadithPage() {
     }))
 
   return (
-    <div className="container mx-auto py-6 px-4 max-w-7xl">
-      <PageHeaderCard
-        icon={Scroll}
-        title="Tafakuri ya Hadith"
-        description="Jifunze kutoka kwa mafundisho ya Mtume Muhammad (S.A.W)"
-      />
+    <div className="container mx-auto py-6 px-4 max-w-7xl max-lg:pt-0">
+      <div className="hidden lg:block">
+        <PageHeaderCard
+          icon={Scroll}
+          title="Hadith"
+          description="Mafundisho ya Mtume Muhammad (S.A.W)"
+          desktopTitle="Tafakuri ya Hadith"
+          desktopDescription="Jifunze kutoka kwa mafundisho ya Mtume Muhammad (S.A.W)"
+        />
+      </div>
 
-      {collections.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {collections.map((collection) => (
-            <HadithCollectionCard
-              key={collection.category}
-              title={collection.title}
-              description={collection.description}
-              category={collection.category}
-              count={collection.count}
-            />
-          ))}
-        </div>
-      ) : (
-        <p className="text-center text-muted-foreground py-8">Hakuna hadith zilizopatikana kwa sasa.</p>
-      )}
+      {/* Mobile: chips + gold-bar rows browser (mockup 03) */}
+      <div className="lg:hidden">
+        <HadithBrowser dailyHadith={dailyHadith} hadiths={hadiths} />
+      </div>
+
+      {/* Desktop: original collection cards */}
+      <div className="hidden lg:block">
+        {collections.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {collections.map((collection) => (
+              <HadithCollectionCard
+                key={collection.category}
+                title={collection.title}
+                description={collection.description}
+                category={collection.category}
+                count={collection.count}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-center text-muted-foreground py-8">Hakuna hadith zilizopatikana kwa sasa.</p>
+        )}
+      </div>
     </div>
   )
 }

@@ -46,8 +46,44 @@ export function Header({ prayerOffsets = ZERO_PRAYER_OFFSETS }: { prayerOffsets?
   const showLogout = mounted && !userLoading && !!user
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 pt-safe backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto flex h-16 items-center gap-3 px-4">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 pt-safe backdrop-blur supports-[backdrop-filter]:bg-background/60 max-lg:border-b-0 max-lg:bg-[#052E27]">
+      {/* ============ Mobile top bar (mockup .top) ============
+          Night-green bar: gold-bordered logo, Fraunces brand + tagline,
+          next-prayer pill (name + time). Desktop keeps the old bar. */}
+      <div className="bg-[#052E27] pb-2.5 pt-3 text-white lg:hidden">
+        <div className="mx-auto flex w-full max-w-md items-center gap-2.5 px-4">
+          <Link href="/" className="shrink-0" aria-label="Tafakuri">
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[12px] border-[1.5px] border-[#C8A04A] bg-white/5">
+              <Image src="/tafakuri-ui-pack/assets/tafakuri-logo-icon.png" alt="Tafakuri" width={40} height={40} className="h-full w-full object-contain" priority />
+            </div>
+          </Link>
+          <div className="min-w-0 flex-1 leading-tight">
+            <span className="font-fraunces block text-[19px] font-bold">Tafakuri</span>
+            <span className="block truncate text-[11px] text-[#A9C9BF]">Maarifa ya Kiislamu kwa Kiswahili</span>
+          </div>
+          {nextPrayer && (
+            <div
+              className="flex shrink-0 items-center gap-1.5 rounded-[14px] border border-[#C8A04A]/45 bg-white/[0.08] px-2.5 py-1 pl-2"
+              aria-label={`Sala inayofuata: ${nextPrayer.label}`}
+            >
+              <Clock className="h-5 w-5 text-[#C8A04A]" strokeWidth={2} />
+              <span className="leading-[1.2]">
+                <small className="block text-[10px] text-[#A9C9BF]">{nextPrayer.label}</small>
+                <b className="font-fraunces block text-[15px] font-bold text-[#F3E7C6]">
+                  {nextPrayer.time.toLocaleTimeString("sw-TZ", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                    timeZone: "Africa/Dar_es_Salaam",
+                  })}
+                </b>
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="container mx-auto hidden h-16 items-center gap-3 px-4 lg:flex">
         <Link href="/" className="flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary p-1.5">
             <Image src="/logo.png" alt="Tafakuri" width={40} height={40} className="h-full w-full object-contain" priority />

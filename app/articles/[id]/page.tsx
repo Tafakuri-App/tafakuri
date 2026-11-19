@@ -21,7 +21,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const [{ data: allArticles }, { data: bookRows }] = await Promise.all([
     supabase
       .from("articles")
-      .select("id, title")
+      .select("*")
+      // Most recently ADDED first, consistent with the listing page
+      .order("created_at", { ascending: false })
       .order("published_date", { ascending: false }),
     supabase
       .from("media_items")
@@ -32,10 +34,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       .limit(2),
   ])
 
-  const list = allArticles ?? []
+  const list = (allArticles ?? []).map(mapArticle)
   const currentIndex = list.findIndex((a) => a.id === article.id)
   const prevArticle = currentIndex > 0 ? list[currentIndex - 1] : null
   const nextArticle = currentIndex >= 0 && currentIndex < list.length - 1 ? list[currentIndex + 1] : null
+
+  const recentArticles = list.filter((a) => a.id !== article.id).slice(0, 4)
 
   const recommendedBooks = (bookRows ?? []).map(mapBook)
 
@@ -45,6 +49,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       prevArticle={prevArticle}
       nextArticle={nextArticle}
       recommendedBooks={recommendedBooks}
+      recentArticles={recentArticles}
     />
   )
 }

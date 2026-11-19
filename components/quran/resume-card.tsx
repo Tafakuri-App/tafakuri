@@ -1,0 +1,46 @@
+"use client"
+
+import Link from "next/link"
+import type { LastRead } from "@/lib/utils/last-read"
+
+/**
+ * Mockup ".rc" resume card on /quran: gold gradient card with the last
+ * read surah and a scroll-progress bar, overlapping the dark page header
+ * (mockup: header pb 74px, card -mt 56px).
+ */
+export function ResumeCard({ last }: { last: LastRead }) {
+  const pct = Math.min(100, Math.max(2, Math.round(last.percent)))
+
+  return (
+    <Link
+      href={`/quran/${last.surahId}?resume=1`}
+      className="relative z-10 -mt-[56px] mb-4 block overflow-hidden rounded-[22px] p-[18px] text-[#052E27] shadow-[0_14px_30px_rgba(5,46,39,0.2)] outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
+      style={{ background: "linear-gradient(135deg, #D8B25C, #B38A35)" }}
+      aria-label={`Endelea kusoma ${last.surahName}`}
+    >
+      {/* Watermark */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-4 top-1 select-none font-serif text-[62px] leading-[1.4] opacity-20"
+        dir="rtl"
+      >
+        ﴾قرآن﴿
+      </span>
+
+      <small className="text-xs font-bold">ENDELEA KUSOMA</small>
+      <span className="font-fraunces mt-0.5 block text-2xl font-bold leading-[1.2]">
+        {last.surahName}
+      </span>
+
+      {/* Progress bar */}
+      <span className="my-3 block h-1.5 rounded-full bg-[#052E27]/20">
+        <span className="block h-full rounded-full bg-[#052E27]" style={{ width: `${pct}%` }} />
+      </span>
+
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#052E27] px-[18px] py-2 text-[13px] font-bold text-[#F3E7C6]">
+        Endelea
+        <span aria-hidden="true">→</span>
+      </span>
+    </Link>
+  )
+}

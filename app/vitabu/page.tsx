@@ -14,12 +14,16 @@ export default async function VitabuPage() {
   const books = (bookRows ?? []).map(mapBook)
 
   return (
-    <div className="container mx-auto py-6 px-4 max-w-7xl">
-      <PageHeaderCard
-        icon={Library}
-        title="Vitabu vya Kiislamu"
-        description="Soma, pakua na shiriki vitabu vya elimu ya Kiislamu kwa Kiswahili"
-      />
+    <div className="container mx-auto py-6 px-4 max-w-7xl max-lg:pt-0">
+      <div className="hidden lg:block">
+        <PageHeaderCard
+          icon={Library}
+          title="Vitabu"
+          description="Soma na pakua vitabu vya Kiislamu"
+          desktopTitle="Vitabu vya Kiislamu"
+          desktopDescription="Soma, pakua na shiriki vitabu vya elimu ya Kiislamu kwa Kiswahili"
+        />
+      </div>
 
       <VitabuGrid books={books} />
     </div>

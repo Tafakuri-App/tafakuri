@@ -1,6 +1,63 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* ============================================================
+   Tafakuri UI Pack (mobile) — local fonts from public/tafakuri-ui-pack
+   Fraunces (headings), Plus Jakarta Sans (body). Amiri comes via
+   next/font (--font-amiri) and is also loaded below for the
+   .arabic-text fallback path.
+   ============================================================ */
+@font-face {
+  font-family: "Tafakuri Fraunces";
+  src: url("/tafakuri-ui-pack/fonts/fraunces-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tafakuri Fraunces";
+  src: url("/tafakuri-ui-pack/fonts/fraunces-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tafakuri Jakarta";
+  src: url("/tafakuri-ui-pack/fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tafakuri Jakarta";
+  src: url("/tafakuri-ui-pack/fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tafakuri Jakarta";
+  src: url("/tafakuri-ui-pack/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tafakuri Jakarta";
+  src: url("/tafakuri-ui-pack/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tafakuri Amiri";
+  src: url("/tafakuri-ui-pack/fonts/amiri-arabic-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tafakuri Amiri";
+  src: url("/tafakuri-ui-pack/fonts/amiri-arabic-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -70,6 +127,41 @@
   --sidebar-accent-foreground: oklch(0.95 0.01 130);
   --sidebar-border: oklch(0.28 0.02 165);
   --sidebar-ring: oklch(0.6 0.11 155);
+}
+
+/* ============================================================
+   Tafakuri UI Pack — mobile (lg-) design system overrides.
+   Desktop (lg+) keeps the original tokens; phones/tablets get the
+   mockup palette: Chokaa limestone background, Zumaridi emerald
+   primary, Dhahabu gold accent, Wino text, Ukungu secondary, Mstari
+   borders, white cards, Fraunces headings + Plus Jakarta Sans body.
+   ============================================================ */
+@media (max-width: 1023.98px) {
+  :root {
+    --background: #f1f4ee; /* Chokaa */
+    --foreground: #11302a; /* Wino */
+    --card: #ffffff;
+    --card-foreground: #11302a;
+    --popover: #ffffff;
+    --popover-foreground: #11302a;
+    --primary: #0b5d4b; /* Zumaridi */
+    --primary-foreground: #f1f4ee;
+    --secondary: #ddf0e7; /* mint tint */
+    --secondary-foreground: #0b5d4b;
+    --muted: #e4ebe5; /* segmented-control grey-green */
+    --muted-foreground: #5e7a72; /* Ukungu */
+    --accent: #c8a04a; /* Dhahabu */
+    --accent-foreground: #052e27; /* Usiku */
+    --border: #dce5de; /* Mstari */
+    --input: #dce5de;
+    --ring: #0b5d4b;
+    --radius: 1rem;
+  }
+
+  /* Mockup body type: Plus Jakarta Sans everywhere on mobile. */
+  body {
+    font-family: "Tafakuri Jakarta", "Geist", "Geist Fallback", system-ui, sans-serif;
+  }
 }
 
 @theme inline {
@@ -196,15 +288,123 @@
   .pt-safe {
     padding-top: env(safe-area-inset-top, 0px);
   }
-  /* Reserve room above the fixed bottom navigation (h-16 + home bar). */
+  /* Reserve room above the fixed bottom navigation (h-16 + home bar).
+     On mobile the nav is the mockup's floating bar (66px tall, 14px
+     off the bottom, Qur'ani arch overhangs ~34px) → ~114px total. */
   .pb-nav-safe {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  @media (max-width: 1023.98px) {
+    .pb-nav-safe {
+      padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+    }
   }
   @media (min-width: 1024px) {
     .pb-nav-safe {
       padding-bottom: 0;
     }
   }
+}
+
+/* ============================================================
+   Tafakuri UI Pack — shared mobile ornament utilities
+   (extracted verbatim from public/tafakuri-ui-pack/html styles).
+   Defined via @utility so responsive variants (max-lg:mihrab …)
+   work in component markup.
+   ============================================================ */
+
+/* Night-green hero/page-header background with the gold khatam
+   (eight-point star) outline pattern. */
+@utility star-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 6l5 12 12-5-5 12 12 5-12 5 5 12-12-5-5 12-5-12-12 5 5-12-12-5 12-5-5-12 12 5z' fill='none' stroke='%23C8A04A' stroke-opacity='.13'/%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+
+/* Video/audio thumbnail pattern: white khatam stars layered over a gradient
+   (set --thumb-from / --thumb-to to change the gradient colors). */
+@utility thumb-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 6l5 12 12-5-5 12 12 5-12 5 5 12-12-5-5 12-5-12-12 5 5-12-12-5 12-5-5-12 12 5z' fill='none' stroke='%23FFFFFF' stroke-opacity='.22'/%3E%3C/svg%3E"), linear-gradient(135deg, var(--thumb-from, #0B5D4B), var(--thumb-to, #052E27));
+  background-size: 56px 56px, cover;
+}
+
+/* Fraunces serif for display headings (600/700). */
+@utility font-fraunces {
+  font-family: "Tafakuri Fraunces", Georgia, "Times New Roman", serif;
+}
+
+/* Touch press feedback: cards/buttons gently shrink and dim while tapped.
+   Requires the one-time touchstart activation (components/layout/touch-activation.tsx)
+   for :active to fire on iOS Safari. */
+@utility tap {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: transform, opacity, filter, box-shadow, border-color, background-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+  &:active {
+    transform: scale(0.97);
+    filter: brightness(0.96);
+  }
+}
+
+/* Product-wide mobile press feedback for native interactive elements. Keep
+   bespoke `.tap` and explicit active:scale controls on their own tuning. */
+@media (max-width: 1023px) {
+  :where(a, button, [role="button"], [role="tab"]):not(.tap):not([class*="active:scale"]) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: transform, scale, opacity, filter, box-shadow, border-color, background-color, color;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+
+  :where(a, button, [role="button"], [role="tab"]):not(.tap):not([class*="active:scale"]):active {
+    scale: 0.98;
+    filter: brightness(0.96);
+  }
+
+  :where(a, button, [role="button"], [role="tab"]):active svg {
+    transition: scale 150ms ease-out;
+    scale: 0.92;
+  }
+}
+
+/* Mihrab-arch card: gold border, inner gold ring, deep shadow.
+   Used ONLY for the daily Aya/Dua cards. */
+@utility mihrab {
+  position: relative;
+  background: #fff;
+  border-radius: 150px 150px 22px 22px;
+  border: 1.5px solid #c8a04a;
+  box-shadow: 0 14px 30px rgba(5, 46, 39, 0.16);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 144px 144px 17px 17px;
+    border: 1px solid rgba(200, 160, 74, 0.4);
+    pointer-events: none;
+  }
+}
+
+/* Gold 4px left bar on quote cards (hadith / dua rows). */
+@utility gold-bar {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 18px;
+    bottom: 18px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: #c8a04a;
+  }
+}
+
+/* Khatam star number badge (mockup .bd) — sura/juz list markers. */
+@utility star-badge {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath d='M28 4l6 13 13-6-6 13 13 6-13 6 6 13-13-6-6 13-6-13-13 6 6-13-13-6 13-6-6-13 13 6z' fill='%23E4F0EA' stroke='%230B5D4B' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 
 /* Splash screen logo pulse (reduced-motion is disabled globally above). */
