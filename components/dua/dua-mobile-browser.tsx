@@ -13,6 +13,8 @@ import { shareContentWithFallback } from "@/lib/utils/share"
 interface DuaMobileBrowserProps {
   duas: Dua[]
   categories: Array<{ name: string; count: number }>
+  /** Index of the daily "Dua ya Leo" in `duas` (server-computed rotation). */
+  featuredIndex?: number
 }
 
 const categoryStyle: Record<string, { icon: LucideIcon; tint: string; iconColor: string; href: string }> = {
@@ -37,11 +39,11 @@ function categoryFor(dua: Dua) {
   return dua.categories[0] ?? dua.occasion ?? "Kila Siku"
 }
 
-export function DuaMobileBrowser({ duas, categories }: DuaMobileBrowserProps) {
+export function DuaMobileBrowser({ duas, categories, featuredIndex = 0 }: DuaMobileBrowserProps) {
   const [query, setQuery] = useState("")
   const { isBookmarked, toggleBookmark } = useBookmarks()
   const { toast } = useToast()
-  const featured = duas[0]
+  const featured = duas.length > 0 ? duas[featuredIndex % duas.length] : undefined
 
   const filtered = useMemo(() => {
     const term = query.trim().toLocaleLowerCase()
@@ -89,11 +91,11 @@ export function DuaMobileBrowser({ duas, categories }: DuaMobileBrowserProps) {
             <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-[#C8A04A]" /> Dua ya Leo
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{featured.occasion}</p>
-          <p className="arabic-text mt-3 text-center text-[29px] leading-[1.9] text-[#052E27]" dir="rtl">{featured.arabicText}</p>
+          <p className="arabic-text mt-3 text-center text-[29px] leading-[1.9] text-[var(--m-ink)]" dir="rtl">{featured.arabicText}</p>
           <p className="mt-2 text-sm leading-relaxed">{featured.swahiliTranslation}</p>
-          {featured.reference && <span className="mt-2 inline-flex rounded-full bg-[#E4F0EA] px-2.5 py-1 text-[11.5px] font-bold text-primary">{featured.reference}</span>}
+          {featured.reference && <span className="mt-2 inline-flex rounded-full bg-[var(--m-seamint)] px-2.5 py-1 text-[11.5px] font-bold text-primary">{featured.reference}</span>}
           <div className="mt-3.5 flex items-center justify-center gap-2 border-t border-dashed border-border pt-3">
-            <button type="button" onClick={() => void saveDua(featured)} aria-label={featuredSaved ? "Ondoa dua ya leo kwenye alama" : "Hifadhi dua ya leo"} aria-pressed={featuredSaved} className={`grid h-10 w-10 place-items-center rounded-full transition-colors ${featuredSaved ? "bg-[#E4F0EA] text-[#0B5D4B]" : "bg-background text-primary"}`}>
+            <button type="button" onClick={() => void saveDua(featured)} aria-label={featuredSaved ? "Ondoa dua ya leo kwenye alama" : "Hifadhi dua ya leo"} aria-pressed={featuredSaved} className={`grid h-10 w-10 place-items-center rounded-full transition-colors ${featuredSaved ? "bg-[var(--m-seamint)] text-[var(--m-emerald)]" : "bg-background text-primary"}`}>
               {featuredSaved ? <BookmarkCheck aria-hidden="true" className="h-4 w-4 fill-current" /> : <Bookmark aria-hidden="true" className="h-4 w-4" />}
             </button>
             <button type="button" onClick={() => void shareDua(featured)} aria-label="Shiriki dua ya leo" className="grid h-10 w-10 place-items-center rounded-full bg-background text-primary"><Share2 className="h-4 w-4" /></button>
@@ -110,7 +112,7 @@ export function DuaMobileBrowser({ duas, categories }: DuaMobileBrowserProps) {
               const style = categoryStyle[name] ?? { icon: Heart, tint: "#DDF0E7", iconColor: "#0B5D4B", href: name }
               const Icon = style.icon
               return (
-                <Link key={name} href={`/dua/${encodeURIComponent(style.href === "Kila Siku" ? name : style.href)}`} className="flex min-h-[62px] items-center gap-2.5 rounded-2xl border border-border bg-white px-2.5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Link key={name} href={`/dua/${encodeURIComponent(style.href === "Kila Siku" ? name : style.href)}`} className="flex min-h-[62px] items-center gap-2.5 rounded-2xl border border-border bg-[var(--m-surface)] px-2.5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: style.tint }}><Icon aria-hidden="true" className="h-5 w-5" style={{ color: style.iconColor }} /></span>
                   <span className="min-w-0"><span className="block text-[12.5px] font-bold leading-tight">{name}</span><span className="text-[11px] text-muted-foreground">Dua {count}</span></span>
                 </Link>
@@ -129,17 +131,23 @@ export function DuaMobileBrowser({ duas, categories }: DuaMobileBrowserProps) {
           {filtered.map((dua) => {
             const saved = isBookmarked("dua", dua.id)
             return (
-              <article key={dua.id} className="gold-bar flex gap-2.5 rounded-[18px] border border-border bg-white p-3.5">
-                <Link href={`/dua/${encodeURIComponent(categoryFor(dua))}`} className="min-w-0 flex-1">
-                  <span className="block text-[14.5px] font-bold leading-snug">{dua.occasion}</span>
-                  <span className="mt-1 inline-flex rounded-full bg-[#E4F0EA] px-2.5 py-0.5 text-[11px] font-bold text-primary">{categoryFor(dua)}</span>
-                  <span className="arabic-text mt-1.5 block text-right text-[20px] leading-[1.9] text-[#052E27]" dir="rtl">{dua.arabicText}</span>
-                </Link>
-                <div className="flex shrink-0 flex-col gap-1">
-                  <button type="button" onClick={() => void saveDua(dua)} aria-label={saved ? "Ondoa dua kwenye alama" : "Hifadhi dua"} aria-pressed={saved} className={`grid min-h-11 min-w-11 place-items-center rounded-full transition-colors ${saved ? "bg-[#E4F0EA] text-[#0B5D4B]" : "text-primary"}`}>
+              <article key={dua.id} className="gold-bar flex flex-col gap-2 rounded-[18px] border border-border bg-[var(--m-surface)] p-3.5">
+                {/* Row 1: category pill beside the favorite icon */}
+                <div className="flex items-center justify-between gap-2">
+                  <Link href={`/dua/${encodeURIComponent(categoryFor(dua))}`} className="inline-flex rounded-full bg-[var(--m-seamint)] px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                    {categoryFor(dua)}
+                  </Link>
+                  <button type="button" onClick={() => void saveDua(dua)} aria-label={saved ? "Ondoa dua kwenye alama" : "Hifadhi dua"} aria-pressed={saved} className={`grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full transition-colors ${saved ? "bg-[var(--m-seamint)] text-[var(--m-emerald)]" : "text-primary"}`}>
                     {saved ? <BookmarkCheck aria-hidden="true" className="h-[18px] w-[18px] fill-current" /> : <Bookmark aria-hidden="true" className="h-[18px] w-[18px]" />}
                   </button>
-                  <button type="button" onClick={() => void shareDua(dua)} aria-label="Shiriki dua" className="grid min-h-11 min-w-11 place-items-center rounded-full text-primary"><Share2 className="h-[18px] w-[18px]" /></button>
+                </div>
+                {/* Row 2: title + arabic text beside the share icon */}
+                <div className="flex items-start gap-2.5">
+                  <Link href={`/dua/${encodeURIComponent(categoryFor(dua))}`} className="min-w-0 flex-1">
+                    <span className="block text-[14.5px] font-bold leading-snug">{dua.occasion}</span>
+                    <span className="arabic-text mt-1.5 block text-right text-[20px] leading-[1.9] text-[var(--m-ink)]" dir="rtl">{dua.arabicText}</span>
+                  </Link>
+                  <button type="button" onClick={() => void shareDua(dua)} aria-label="Shiriki dua" className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full text-primary"><Share2 className="h-[18px] w-[18px]" /></button>
                 </div>
               </article>
             )

@@ -2,7 +2,9 @@ import { CollectionCard } from "@/components/dua/collection-card"
 import { DuaMobileBrowser } from "@/components/dua/dua-mobile-browser"
 import { PageHeaderCard } from "@/components/ui/page-header-card"
 import { createClient } from "@/lib/supabase/server"
-import { mapDua } from "@/lib/mappers"
+import { mapDua, mapRotationSettings } from "@/lib/mappers"
+import { DEFAULT_ROTATION_SETTINGS, getContentSlotIndex } from "@/lib/utils/rotation"
+import { getDayOfYear } from "@/lib/utils/occasions"
 import { HandHeart } from "lucide-react"
 
 const CATEGORY_DESCRIPTIONS: Record<string, string> = {
@@ -21,8 +23,16 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
 
 export default async function DuaPage() {
   const supabase = await createClient()
-  const { data: duaRows } = await supabase.from("duas").select("*")
+  const [{ data: duaRows }, { data: rotationRow }] = await Promise.all([
+    supabase.from("duas").select("*"),
+    supabase.from("rotation_settings").select("*").eq("id", 1).single(),
+  ])
   const duas = (duaRows ?? []).map(mapDua)
+
+  // Daily featured dua — same (day*5 + slot) rotation as the daily hadith/verse.
+  const rotationSettings = rotationRow ? mapRotationSettings(rotationRow) : DEFAULT_ROTATION_SETTINGS
+  const contentSlot = getContentSlotIndex(rotationSettings)
+  const featuredIndex = duas.length > 0 ? (getDayOfYear() * 5 + contentSlot) % duas.length : 0
 
   const duasByCategory = duas.reduce(
     (acc, dua) => {
@@ -59,6 +69,7 @@ export default async function DuaPage() {
       <DuaMobileBrowser
         duas={duas}
         categories={collections.map(({ category, duaCount }) => ({ name: category, count: duaCount }))}
+        featuredIndex={featuredIndex}
       />
 
       <div className="hidden lg:block">
