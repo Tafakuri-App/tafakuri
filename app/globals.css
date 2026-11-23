@@ -96,9 +96,44 @@
   --sidebar-accent-foreground: oklch(0.3 0.04 158);
   --sidebar-border: oklch(0.9 0.015 130);
   --sidebar-ring: oklch(0.52 0.115 158);
+
+  /* Mockup surface tokens (Tafakuri UI Pack). Light values are the default
+     everywhere so the current desktop rendering is byte-identical; dark
+     overrides live ONLY inside the <1024px media block below, so desktop
+     keeps today's literal-hex look while phones flip with the theme. */
+  --m-surface: #ffffff;      /* cards, tiles, rows */
+  --m-paper: #f7f9f5;        /* page wash, soft fills */
+  --m-chokaa: #f1f4ee;       /* section backgrounds */
+  --m-line: #dce5de;         /* hairline borders */
+  --m-ink: #052e27;          /* headings / Arabic text (Usiku) */
+  --m-wino: #11302a;         /* strong body text */
+  --m-emerald: #0b5d4b;      /* brand green text */
+  --m-ink-soft: #5e7a72;     /* muted text, placeholders */
+  --m-golddim: #7a5c16;      /* dim gold ink on sand chips */
+  --m-amber: #9a7516;        /* sand tone ink */
+  --m-sky: #3d6e9e;
+  --m-clay: #a05c3b;
+  --m-lilac: #66519b;
+  --m-rose: #a04a63;
+  --m-sand: #f7eccf;         /* tinted chip backgrounds */
+  --m-greygreen: #e4ebe5;
+  --m-seamint: #e4f0ea;
+  --m-mint: #ddf0e7;
+  --m-skychip: #e3ecf6;
+  --m-tealchip: #dcefef;
+  --m-claychip: #f6e4dc;
+  --m-lilacchip: #e8e2f3;
+  --m-rosechip: #f9e1e6;
+  --m-pill-ink: var(--primary); /* text on white segmented-control pills */
 }
 
-.dark {
+/* The old bare `.dark` here had the SAME specificity as the mobile `:root`
+   block further down (0,1,0) but came EARLIER in source order, so on
+   <1024px the light mobile palette always beat dark mode — the reported
+   "dark theme broken on phones" bug. `:root:where(.dark)` matches only the
+   html.dark root: vs base `:root` it wins by source order, and vs the
+   mobile `:root:not(.dark)` block the two selectors are mutually exclusive. */
+:root:where(.dark) {
   /* Deep green-charcoal surfaces with a brighter emerald + gold. */
   --background: oklch(0.16 0.02 170);
   --foreground: oklch(0.95 0.01 130);
@@ -137,7 +172,12 @@
    borders, white cards, Fraunces headings + Plus Jakarta Sans body.
    ============================================================ */
 @media (max-width: 1023.98px) {
-  :root {
+  /* Light palette for phones/tablets only. `:not(.dark)` keeps this block
+     from stomping dark mode: the old bare `:root` here had the same
+     specificity as `.dark` but later source order, so light always won on
+     <1024px. Dark mode below wins by matching only when .dark is set. */
+  :root:not(.dark) {
+    color-scheme: light;
     --background: #f1f4ee; /* Chokaa */
     --foreground: #11302a; /* Wino */
     --card: #ffffff;
@@ -156,6 +196,57 @@
     --input: #dce5de;
     --ring: #0b5d4b;
     --radius: 1rem;
+  }
+
+  /* Mockup dark palette (mobile only). Same mockup hues, night versions:
+     Usiku-night backgrounds, brighter Zumaridi, Dhahabu gold accent kept.
+     Also re-declares the --m-* mockup tokens used by component hexes, plus
+     --m-pill-ink so white segmented pills keep readable ink in the dark. */
+  :root:where(.dark) {
+    color-scheme: dark;
+    --background: #071a15; /* Chokaa at night */
+    --foreground: #e8f1ec; /* Wino at night */
+    --card: #10201d;
+    --card-foreground: #e8f1ec;
+    --popover: #10201d;
+    --popover-foreground: #e8f1ec;
+    --primary: #2f9e80; /* Zumaridi brightened for dark contrast */
+    --primary-foreground: #04211a;
+    --secondary: #14352b; /* mint tint, night */
+    --secondary-foreground: #7fd3bb;
+    --muted: #1b2b25; /* grey-green, night */
+    --muted-foreground: #9db6ae; /* Ukungu, night */
+    --accent: #c8a04a; /* Dhahabu stays gold */
+    --accent-foreground: #052e27;
+    --border: #22372f; /* Mstari, night */
+    --input: #22372f;
+    --ring: #2f9e80;
+    --radius: 1rem;
+
+    --m-surface: #10201d;
+    --m-paper: #142722;
+    --m-chokaa: #0d1f1a;
+    --m-line: #22372f;
+    --m-ink: #eef4f1;
+    --m-wino: #dfeae5;
+    --m-emerald: #5fbfa5;
+    --m-ink-soft: #9db6ae;
+    --m-golddim: #e3c477;
+    --m-amber: #d9b45c;
+    --m-sky: #8db6e0;
+    --m-clay: #d69b78;
+    --m-lilac: #b3a1e0;
+    --m-rose: #dd9db1;
+    --m-sand: #35301c;
+    --m-greygreen: #1b2b25;
+    --m-seamint: #143028;
+    --m-mint: #14352b;
+    --m-skychip: #16283c;
+    --m-tealchip: #122e2e;
+    --m-claychip: #33201a;
+    --m-lilacchip: #261f3a;
+    --m-rosechip: #351b24;
+    --m-pill-ink: #052e27; /* dark ink on the still-white active pill */
   }
 
   /* Mockup body type: Plus Jakarta Sans everywhere on mobile. */
@@ -373,7 +464,7 @@
    Used ONLY for the daily Aya/Dua cards. */
 @utility mihrab {
   position: relative;
-  background: #fff;
+  background: var(--m-surface);
   border-radius: 150px 150px 22px 22px;
   border: 1.5px solid #c8a04a;
   box-shadow: 0 14px 30px rgba(5, 46, 39, 0.16);
