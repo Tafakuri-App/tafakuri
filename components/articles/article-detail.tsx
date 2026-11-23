@@ -23,7 +23,8 @@ import {
 import { useBookmarks } from "@/hooks/use-bookmarks"
 import { useReadingProgress } from "@/hooks/use-reading-progress"
 import { useToast } from "@/hooks/use-toast"
-import { copyToClipboard, shareContent } from "@/lib/utils/share"
+import { copyToClipboard, shareOrCopy } from "@/lib/utils/share"
+import { generateArticlePdf, loadImageAsDataUrl } from "@/lib/utils/article-pdf"
 import type { Article, Book } from "@/lib/types"
 
 interface ArticleNavItem {
@@ -130,87 +131,35 @@ export function ArticleDetail({ article, prevArticle, nextArticle, recommendedBo
   }
 
   const handleShare = async () => {
-    const shared = await shareContent(article.title, `${article.title}\n\n${article.content.substring(0, 200)}...`)
-    if (!shared) toast({ title: "Kushiriki hakuwezekani", description: "Nakili maandishi badala yake" })
+    const url = `${window.location.origin}/articles/${article.id}`
+    const result = await shareOrCopy(article.title, `${article.title}\n${url}`, url)
+    if (result === "shared") toast({ title: "Makala imeshirikiwa" })
+    else if (result === "copied") toast({ title: "Kiungo kimenakiliwa", description: "Kiungo cha makala kiko kwenye ubao wa nakili." })
+    else toast({ title: "Kushiriki hakuwezekani", description: "Tafadhali jaribu tena.", variant: "destructive" })
   }
 
   const handleDownloadPdf = async () => {
     setDownloading(true)
     try {
-      const { jsPDF } = await import("jspdf")
-      const doc = new jsPDF({ unit: "pt", format: "a4" })
-      const pageWidth = doc.internal.pageSize.getWidth()
-      const pageHeight = doc.internal.pageSize.getHeight()
-      const margin = 50
-      const footerHeight = 40
-      let y = margin
-
-      // Header with logo + brand
+      let logoDataUrl: string | null = null
       try {
-        const logoData = await loadImageAsDataUrl("/tafakuri-ui-pack/assets/tafakuri-logo-icon-on-light.png")
-        doc.addImage(logoData, "PNG", margin, y, 40, 40)
+        logoDataUrl = await loadImageAsDataUrl("/tafakuri-ui-pack/assets/tafakuri-logo-icon-on-light.png")
       } catch {
         // logo optional
       }
-      doc.setFont("helvetica", "bold")
-      doc.setFontSize(16)
-      doc.text("Tafakuri", margin + 50, y + 25)
-      y += 60
 
-      doc.setFontSize(10)
-      doc.setFont("helvetica", "normal")
-      doc.setTextColor(120)
-      doc.text(article.categories.join(", ").toUpperCase(), margin, y)
-      y += 22
-
-      doc.setTextColor(20)
-      doc.setFont("helvetica", "bold")
-      doc.setFontSize(20)
-      const titleLines = doc.splitTextToSize(article.title, pageWidth - margin * 2)
-      for (const line of titleLines) {
-        doc.text(line, margin, y)
-        y += 26
-      }
-      y += 4
-
-      doc.setFont("helvetica", "normal")
-      doc.setFontSize(10)
-      doc.setTextColor(120)
-      const dateLabel = new Date(article.publishedDate).toLocaleDateString("sw-TZ", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
+      const doc = await generateArticlePdf({
+        title: article.title,
+        paragraphs: article.content.split(/\n+/).map((para) => para.trim()).filter(Boolean),
+        categories: article.categories,
+        author: article.author,
+        dateLabel: new Date(article.publishedDate).toLocaleDateString("sw-TZ", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        }),
+        logoDataUrl,
       })
-      doc.text(`${article.author}  •  ${dateLabel}`, margin, y)
-      y += 24
-
-      doc.setDrawColor(220)
-      doc.line(margin, y, pageWidth - margin, y)
-      y += 24
-
-      doc.setTextColor(30)
-      doc.setFontSize(12)
-      const contentLines = doc.splitTextToSize(article.content, pageWidth - margin * 2)
-      for (const line of contentLines) {
-        if (y > pageHeight - footerHeight - margin) {
-          doc.addPage()
-          y = margin
-        }
-        doc.text(line, margin, y)
-        y += 18
-      }
-
-      // Footer on every page
-      const pageCount = doc.getNumberOfPages()
-      for (let i = 1; i <= pageCount; i++) {
-        doc.setPage(i)
-        doc.setDrawColor(220)
-        doc.line(margin, pageHeight - footerHeight + 5, pageWidth - margin, pageHeight - footerHeight + 5)
-        doc.setFontSize(9)
-        doc.setTextColor(140)
-        doc.text("Tafakuri — Maarifa ya Kiislamu kwa Kiswahili", margin, pageHeight - footerHeight + 22)
-        doc.text(`Uk. ${i} / ${pageCount}`, pageWidth - margin, pageHeight - footerHeight + 22, { align: "right" })
-      }
 
       doc.save(`${article.title.slice(0, 60).replace(/[^\w\s-]/g, "").trim() || "makala"}.pdf`)
       toast({ title: "Imepakuliwa", description: "Makala imepakuliwa kama PDF" })
@@ -359,9 +308,9 @@ export function ArticleDetail({ article, prevArticle, nextArticle, recommendedBo
         {(prevArticle || nextArticle) && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:gap-3 mt-6 max-lg:px-4">
             {prevArticle ? (
-              <Link href={`/articles/${prevArticle.id}`} className="tap group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-border bg-white p-3.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Link href={`/articles/${prevArticle.id}`} className="tap group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-border bg-[var(--m-surface)] p-3.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <span aria-hidden="true" className="absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-[#C8A04A]" />
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#F1F4EE] text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--m-chokaa)] text-primary transition-colors group-hover:bg-primary group-hover:text-white">
                   <ArrowLeft className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -373,13 +322,13 @@ export function ArticleDetail({ article, prevArticle, nextArticle, recommendedBo
               <div />
             )}
             {nextArticle && (
-              <Link href={`/articles/${nextArticle.id}`} className="tap group relative flex items-center justify-end gap-3 overflow-hidden rounded-2xl border border-border bg-white p-3.5 text-right hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Link href={`/articles/${nextArticle.id}`} className="tap group relative flex items-center justify-end gap-3 overflow-hidden rounded-2xl border border-border bg-[var(--m-surface)] p-3.5 text-right hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <span aria-hidden="true" className="absolute right-0 top-4 bottom-4 w-1 rounded-l-full bg-[#C8A04A]" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Makala Inayofuata</span>
                   <span className="mt-0.5 line-clamp-1 block text-[14px] font-bold leading-snug">{nextArticle.title}</span>
                 </span>
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#F1F4EE] text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--m-chokaa)] text-primary transition-colors group-hover:bg-primary group-hover:text-white">
                   <ArrowRight className="h-4 w-4" />
                 </span>
               </Link>
@@ -393,7 +342,7 @@ export function ArticleDetail({ article, prevArticle, nextArticle, recommendedBo
             <h2 className="font-fraunces mb-3 text-[21px] font-bold">Soma zaidi</h2>
             <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
               {recentArticles.map((item, index) => (
-                <article key={item.id} className="flex gap-3 rounded-2xl border border-border bg-white p-2.5">
+                <article key={item.id} className="flex gap-3 rounded-2xl border border-border bg-[var(--m-surface)] p-2.5">
                   <Link href={`/articles/${item.id}`} style={rowGradientStyle(index)} className="tap relative grid h-[88px] w-[88px] shrink-0 place-items-center thumb-pattern rounded-xl p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     {item.imageUrl ? <Image src={item.imageUrl} alt="" fill sizes="88px" unoptimized className="object-cover rounded-xl" /> : <FileText aria-hidden="true" className="h-7 w-7 text-white/80" />}
                     {item.categories[0] && <span className="relative max-w-full truncate rounded-full bg-white/95 px-1.5 py-0.5 text-[9px] font-bold text-primary">{item.categories[0]}</span>}
@@ -449,16 +398,3 @@ export function ArticleDetail({ article, prevArticle, nextArticle, recommendedBo
   )
 }
 
-function loadImageAsDataUrl(src: string): Promise<string> {
-  return fetch(src)
-    .then((res) => res.blob())
-    .then(
-      (blob) =>
-        new Promise<string>((resolve, reject) => {
-          const reader = new FileReader()
-          reader.onload = () => resolve(reader.result as string)
-          reader.onerror = reject
-          reader.readAsDataURL(blob)
-        }),
-    )
-}
