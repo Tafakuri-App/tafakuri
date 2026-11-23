@@ -48,9 +48,9 @@ export function VideoMobileBrowser({ videos, channels }: VideoMobileBrowserProps
       )}
 
       <Tabs value={tab} onValueChange={setTab} className="mt-3">
-        <TabsList className="grid h-11 w-full grid-cols-2 rounded-[14px] bg-[#E4EBE5] p-1">
-          <TabsTrigger value="videos" className="rounded-[11px] text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">Video mpya</TabsTrigger>
-          <TabsTrigger value="youtube" className="rounded-[11px] text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">Vituo vya YouTube</TabsTrigger>
+        <TabsList className="grid h-11 w-full grid-cols-2 rounded-[14px] bg-[var(--m-greygreen)] p-1">
+          <TabsTrigger value="videos" className="rounded-[11px] text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[var(--m-pill-ink)] data-[state=active]:shadow-sm">Video mpya</TabsTrigger>
+          <TabsTrigger value="youtube" className="rounded-[11px] text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[var(--m-pill-ink)] data-[state=active]:shadow-sm">Vituo vya YouTube</TabsTrigger>
         </TabsList>
         <TabsContent value="videos" className="mt-3">
           <VideoGrid videos={videos} searchQuery={search} onSearchQueryChange={setSearch} hideMobileSearch mobileExcludeId={featured?.id ?? null} />

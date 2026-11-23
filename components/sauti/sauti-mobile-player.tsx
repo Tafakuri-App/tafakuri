@@ -123,7 +123,7 @@ export function SautiMobilePlayer({ audios }: { audios: Audio[] }) {
         </section>
       )}
 
-      <div className="mt-4 flex gap-1 overflow-x-auto rounded-[14px] bg-[#E4EBE5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Chuja sauti kwa kategoria">
+      <div className="mt-4 flex gap-1 overflow-x-auto rounded-[14px] bg-[var(--m-greygreen)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Chuja sauti kwa kategoria">
         {tabs.map((tab) => (
           <button
             key={tab}
@@ -131,7 +131,7 @@ export function SautiMobilePlayer({ audios }: { audios: Audio[] }) {
             role="tab"
             aria-selected={activeTab === tab}
             onClick={() => chooseTab(tab)}
-            className={`min-h-10 shrink-0 rounded-[11px] px-3 text-[12px] font-bold ${activeTab === tab ? "bg-white text-primary shadow-sm" : "text-muted-foreground"}`}
+            className={`min-h-10 shrink-0 rounded-[11px] px-3 text-[12px] font-bold ${activeTab === tab ? "bg-white text-[var(--m-pill-ink)] shadow-sm" : "text-muted-foreground"}`}
           >
             {tab}
           </button>
@@ -147,12 +147,12 @@ export function SautiMobilePlayer({ audios }: { audios: Audio[] }) {
           {tracks.map((track) => {
             const active = playingTrack?.id === track.id && playing
             return (
-              <div key={track.id} className="flex min-h-[66px] items-center gap-2.5 rounded-2xl border border-border bg-white p-2.5">
+              <div key={track.id} className="flex min-h-[66px] items-center gap-2.5 rounded-2xl border border-border bg-[var(--m-surface)] p-2.5">
                 <button
                   type="button"
                   onClick={() => playTrack(track)}
                   aria-label={active ? `Sitisha ${track.title}` : `Cheza ${track.title}`}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#E4F0EA] text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--m-seamint)] text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {active ? <Pause className="h-4 w-4 fill-current" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
                 </button>
@@ -167,7 +167,7 @@ export function SautiMobilePlayer({ audios }: { audios: Audio[] }) {
               </div>
             )
           })}
-          {tracks.length === 0 && <p className="rounded-2xl border border-border bg-white px-4 py-8 text-center text-sm text-muted-foreground">Hakuna sauti katika kundi hili bado.</p>}
+          {tracks.length === 0 && <p className="rounded-2xl border border-border bg-[var(--m-surface)] px-4 py-8 text-center text-sm text-muted-foreground">Hakuna sauti katika kundi hili bado.</p>}
         </div>
       </section>
 

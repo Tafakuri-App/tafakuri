@@ -134,7 +134,7 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
             const visual = otherIcons[category.name] ?? { icon: Sparkles, tint: "#E8E2F3", color: "#5C4A9C" }
             const Icon = visual.icon
             return (
-              <Link key={category.name} href={`/adhkar/${encodeURIComponent(category.name)}`} className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-border bg-white px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Link key={category.name} href={`/adhkar/${encodeURIComponent(category.name)}`} className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-border bg-[var(--m-surface)] px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[13px]" style={{ backgroundColor: visual.tint }}><Icon aria-hidden="true" className="h-5 w-5" style={{ color: visual.color }} /></span>
                 <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-bold">{category.name}</span><span className="text-xs text-muted-foreground">Adhkar {category.count}</span></span>
                 <ChevronRight aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
@@ -146,8 +146,8 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
 
       <section className="mt-6">
         <h2 className="font-fraunces text-[21px] font-bold">Tasbih</h2>
-        <div className="mt-3 rounded-[24px] border border-border bg-white p-5">
-          <p className="arabic-text text-center text-[34px] leading-[1.7] text-[#052E27]" dir="rtl">سُبْحَانَ اللَّهِ</p>
+        <div className="mt-3 rounded-[24px] border border-border bg-[var(--m-surface)] p-5">
+          <p className="arabic-text text-center text-[34px] leading-[1.7] text-[var(--m-ink)]" dir="rtl">سُبْحَانَ اللَّهِ</p>
           <p className="text-center text-sm text-muted-foreground">Ametakasika Allah</p>
           <button
             type="button"
@@ -156,11 +156,11 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
             aria-live="polite"
             disabled={!tasbihReady || count >= target}
             className="mx-auto my-4 grid h-[156px] w-[156px] select-none place-items-center rounded-full p-[8px] shadow-[0_0_0_3px_rgba(255,255,255,1),0_0_0_5px_rgba(200,160,74,0.6),0_16px_32px_rgba(5,46,39,0.3)] transition-transform duration-150 ease-out touch-manipulation hover:scale-[1.02] active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 disabled:opacity-90"
-            style={{ background: `conic-gradient(#C8A04A ${Math.min(100, (count / target) * 100)}%, #E4EBE5 0)` }}
+            style={{ background: `conic-gradient(#C8A04A ${Math.min(100, (count / target) * 100)}%, var(--m-greygreen) 0)` }}
           >
-            <span className={`grid h-full w-full place-items-center rounded-full bg-white font-fraunces font-bold leading-none text-primary shadow-[inset_0_2px_10px_rgba(5,46,39,0.12)] ${target >= 100 ? "text-[28px]" : "text-[36px]"}`}>{count}/{target}</span>
+            <span className={`grid h-full w-full place-items-center rounded-full bg-[var(--m-surface)] font-fraunces font-bold leading-none text-primary shadow-[inset_0_2px_10px_rgba(5,46,39,0.12)] ${target >= 100 ? "text-[28px]" : "text-[36px]"}`}>{count}/{target}</span>
           </button>
-          <p className="mx-auto inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#F1F4EE] px-3 py-2 text-center text-xs font-semibold text-primary">
+          <p className="mx-auto inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--m-chokaa)] px-3 py-2 text-center text-xs font-semibold text-primary">
             <Pointer aria-hidden="true" className="h-3.5 w-3.5" />
             Gusa duara kuhesabu · lengo {target}
           </p>
@@ -168,9 +168,9 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
             <Button type="button" variant="secondary" onClick={() => setCount(0)} className="min-h-11 rounded-full px-4">
               <RotateCcw className="mr-1.5 h-4 w-4" /> Anza upya
             </Button>
-            <label className="flex min-h-11 items-center gap-2 rounded-full bg-[#F1F4EE] px-3 text-xs font-semibold text-primary">
+            <label className="flex min-h-11 items-center gap-2 rounded-full bg-[var(--m-chokaa)] px-3 text-xs font-semibold text-primary">
               Lengo
-              <select aria-label="Chagua lengo la tasbih" value={target} onChange={(event) => handleTargetChange(Number(event.target.value))} className="min-h-9 rounded-full border-0 bg-white px-2 text-xs font-bold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <select aria-label="Chagua lengo la tasbih" value={target} onChange={(event) => handleTargetChange(Number(event.target.value))} className="min-h-9 rounded-full border-0 bg-[var(--m-surface)] px-2 text-xs font-bold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {[33, 100, 1000].map((value) => <option key={value} value={value}>{value}</option>)}
               </select>
             </label>
@@ -179,13 +179,13 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
       </section>
 
       <Dialog open={celebrationOpen} onOpenChange={setCelebrationOpen}>
-        <DialogContent className="max-w-sm rounded-[24px] border-[#DCE5DE] p-6">
-          <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#F7ECCF] text-[#9A7516]">
+        <DialogContent className="max-w-sm rounded-[24px] border-[var(--m-line)] p-6">
+          <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--m-sand)] text-[var(--m-amber)]">
             <Sparkles className="h-7 w-7" />
           </div>
           <div className="text-center">
-            <DialogTitle className="font-fraunces text-2xl text-[#11302A]">Alhamdulillah! Hongera!</DialogTitle>
-            <DialogDescription className="mt-3 text-sm leading-relaxed text-[#5E7A72]">
+            <DialogTitle className="font-fraunces text-2xl text-[var(--m-wino)]">Alhamdulillah! Hongera!</DialogTitle>
+            <DialogDescription className="mt-3 text-sm leading-relaxed text-[var(--m-ink-soft)]">
               Umefikisha lengo lako la tasbih la {target}. Mwenyezi Mungu akubali dhikri yako, akupe utulivu moyoni na akuongezee kheri. Aamiin.
             </DialogDescription>
           </div>

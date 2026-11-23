@@ -111,14 +111,14 @@ export function DailyVerseCard({ verse, surahName }: DailyVerseCardProps) {
           </div>
           <Badge
             variant="outline"
-            className="border-primary-foreground/25 text-[11px] text-primary-foreground/90 max-lg:border-0 max-lg:bg-[#E4F0EA] max-lg:px-2.5 max-lg:font-bold max-lg:text-primary"
+            className="border-primary-foreground/25 text-[11px] text-primary-foreground/90 max-lg:border-0 max-lg:bg-[var(--m-seamint)] max-lg:px-2.5 max-lg:font-bold max-lg:text-primary"
           >
             {reference}
           </Badge>
         </div>
 
         <p
-          className="arabic-text mt-6 text-center leading-loose text-primary-foreground text-[1.65rem] max-lg:mb-2 max-lg:mt-5 max-lg:text-[31px] max-lg:leading-[1.9] max-lg:text-[#052E27]"
+          className="arabic-text mt-6 text-center leading-loose text-primary-foreground text-[1.65rem] max-lg:mb-2 max-lg:mt-5 max-lg:text-[31px] max-lg:leading-[1.9] max-lg:text-[var(--m-ink)]"
           dir="rtl"
         >
           {verse.arabicText}
@@ -136,7 +136,7 @@ export function DailyVerseCard({ verse, surahName }: DailyVerseCardProps) {
         </p>
 
         {verse.moral && (
-          <div className="mt-4 rounded-lg border border-primary-foreground/15 bg-primary-foreground/5 p-3.5 max-lg:mt-3 max-lg:border-[#DCE5DE] max-lg:bg-[#F1F4EE] max-lg:text-left">
+          <div className="mt-4 rounded-lg border border-primary-foreground/15 bg-primary-foreground/5 p-3.5 max-lg:mt-3 max-lg:border-[var(--m-line)] max-lg:bg-[var(--m-chokaa)] max-lg:text-left">
             <p className="text-sm leading-relaxed text-primary-foreground/85 max-lg:text-foreground">
               <span className="font-semibold text-accent max-lg:text-primary">Fundisho: </span>
               {verse.moral}
@@ -145,7 +145,7 @@ export function DailyVerseCard({ verse, surahName }: DailyVerseCardProps) {
         )}
 
         {tafsirTrimmed && (
-          <div className="mt-3 rounded-lg border border-primary-foreground/15 bg-primary-foreground/5 p-3.5 max-lg:border-[#DCE5DE] max-lg:bg-[#F1F4EE] max-lg:text-left">
+          <div className="mt-3 rounded-lg border border-primary-foreground/15 bg-primary-foreground/5 p-3.5 max-lg:border-[var(--m-line)] max-lg:bg-[var(--m-chokaa)] max-lg:text-left">
             <p className="text-sm leading-relaxed text-primary-foreground/85 max-lg:text-foreground">
               <span className="font-semibold text-primary-foreground max-lg:text-foreground">Tafsiri: </span>
               {tafsirTrimmed}
@@ -161,12 +161,12 @@ export function DailyVerseCard({ verse, surahName }: DailyVerseCardProps) {
           <ArrowRight className="h-4 w-4" />
         </Link>
 
-        <div className="mt-3 grid grid-cols-3 gap-2 max-lg:mt-3.5 max-lg:border-t max-lg:border-dashed max-lg:border-[#DCE5DE] max-lg:pt-3">
+        <div className="mt-3 grid grid-cols-3 gap-2 max-lg:mt-3.5 max-lg:border-t max-lg:border-dashed max-lg:border-[var(--m-line)] max-lg:pt-3">
           <Button
             variant="outline"
             size="sm"
             onClick={handleBookmark}
-            className="border-primary-foreground/20 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground max-lg:rounded-full max-lg:border-0 max-lg:bg-[#F1F4EE] max-lg:text-xs max-lg:font-semibold max-lg:text-primary hover:max-lg:bg-[#E4EBE5] hover:max-lg:text-primary"
+            className="border-primary-foreground/20 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground max-lg:rounded-full max-lg:border-0 max-lg:bg-[var(--m-chokaa)] max-lg:text-xs max-lg:font-semibold max-lg:text-primary hover:max-lg:bg-[var(--m-greygreen)] hover:max-lg:text-primary"
           >
             {bookmarked ? (
               <BookmarkCheck className="h-4 w-4 text-accent sm:mr-1.5" />
@@ -181,7 +181,7 @@ export function DailyVerseCard({ verse, surahName }: DailyVerseCardProps) {
                 variant="outline"
                 size="sm"
                 disabled={downloading}
-                className="border-primary-foreground/20 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground max-lg:rounded-full max-lg:border-0 max-lg:bg-[#F1F4EE] max-lg:text-xs max-lg:font-semibold max-lg:text-primary hover:max-lg:bg-[#E4EBE5] hover:max-lg:text-primary"
+                className="border-primary-foreground/20 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground max-lg:rounded-full max-lg:border-0 max-lg:bg-[var(--m-chokaa)] max-lg:text-xs max-lg:font-semibold max-lg:text-primary hover:max-lg:bg-[var(--m-greygreen)] hover:max-lg:text-primary"
               >
                 <Copy className="h-4 w-4 sm:mr-1.5" />
                 <span className="hidden sm:inline max-lg:inline">Nakili</span>
@@ -196,7 +196,7 @@ export function DailyVerseCard({ verse, surahName }: DailyVerseCardProps) {
             variant="outline"
             size="sm"
             onClick={handleShare}
-            className="border-primary-foreground/20 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground max-lg:rounded-full max-lg:border-0 max-lg:bg-[#F1F4EE] max-lg:text-xs max-lg:font-semibold max-lg:text-primary hover:max-lg:bg-[#E4EBE5] hover:max-lg:text-primary"
+            className="border-primary-foreground/20 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground max-lg:rounded-full max-lg:border-0 max-lg:bg-[var(--m-chokaa)] max-lg:text-xs max-lg:font-semibold max-lg:text-primary hover:max-lg:bg-[var(--m-greygreen)] hover:max-lg:text-primary"
           >
             <Share2 className="h-4 w-4 sm:mr-1.5" />
             <span className="hidden sm:inline max-lg:inline">Shiriki</span>

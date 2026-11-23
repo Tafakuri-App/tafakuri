@@ -66,7 +66,7 @@ export function VideoMobileDetail({ video }: { video: Video }) {
   }
 
   return (
-    <section className="relative z-10 mx-4 -mt-[56px] overflow-hidden rounded-[20px] border border-border bg-white shadow-[0_14px_30px_rgba(5,46,39,0.16)]">
+    <section className="relative z-10 mx-4 -mt-[56px] overflow-hidden rounded-[20px] border border-border bg-[var(--m-surface)] shadow-[0_14px_30px_rgba(5,46,39,0.16)]">
       {video.fileUrl ? (
         <div className="relative bg-black">
           <video
@@ -114,7 +114,7 @@ export function VideoMobileDetail({ video }: { video: Video }) {
           <button
             type="button"
             onClick={() => void handleShare()}
-            className="flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F1F4EE] px-1.5 text-[11px] font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--m-chokaa)] px-1.5 text-[11px] font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Share2 className="h-3.5 w-3.5" />
             Shiriki
@@ -122,7 +122,7 @@ export function VideoMobileDetail({ video }: { video: Video }) {
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F1F4EE] px-1.5 text-[11px] font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--m-chokaa)] px-1.5 text-[11px] font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Copy className="h-3.5 w-3.5" />
             Nakili kiungo
@@ -131,7 +131,7 @@ export function VideoMobileDetail({ video }: { video: Video }) {
             type="button"
             onClick={() => void handleDownload()}
             disabled={downloading}
-            className="flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F1F4EE] px-1.5 text-[11px] font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+            className="flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--m-chokaa)] px-1.5 text-[11px] font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
           >
             {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
             Pakua

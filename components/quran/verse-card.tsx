@@ -62,10 +62,10 @@ export function VerseCard({ verse }: VerseCardProps) {
   }
 
   return (
-    <Card id={`aya-${verse.verseNumber}`} className="overflow-hidden scroll-mt-24 max-lg:rounded-[18px] max-lg:border-[#DCE5DE] max-lg:shadow-[0_5px_16px_rgba(5,46,39,0.06)]">
+    <Card id={`aya-${verse.verseNumber}`} className="overflow-hidden scroll-mt-24 max-lg:rounded-[18px] max-lg:border-[var(--m-line)] max-lg:shadow-[0_5px_16px_rgba(5,46,39,0.06)]">
       <CardContent className="p-6 max-lg:p-4">
         <div className="flex items-start justify-between gap-4 mb-4">
-          <Badge variant="secondary" className="shrink-0 max-lg:grid max-lg:h-9 max-lg:w-9 max-lg:place-items-center max-lg:rounded-full max-lg:bg-[#F7ECCF] max-lg:p-0 max-lg:text-sm max-lg:text-[#9A7516]">
+          <Badge variant="secondary" className="shrink-0 max-lg:grid max-lg:h-9 max-lg:w-9 max-lg:place-items-center max-lg:rounded-full max-lg:bg-[var(--m-sand)] max-lg:p-0 max-lg:text-sm max-lg:text-[var(--m-amber)]">
             {verse.verseNumber}
           </Badge>
           <Button
@@ -80,9 +80,9 @@ export function VerseCard({ verse }: VerseCardProps) {
         </div>
 
         <div className="space-y-4">
-          <p className="arabic-text max-lg:text-center text-foreground leading-loose max-lg:text-[28px] max-lg:leading-[1.95] max-lg:text-[#052E27]" dir="rtl">{verse.arabicText}</p>
+          <p className="arabic-text max-lg:text-center text-foreground leading-loose max-lg:text-[28px] max-lg:leading-[1.95] max-lg:text-[var(--m-ink)]" dir="rtl">{verse.arabicText}</p>
 
-          <p className="text-left text-base leading-relaxed text-foreground max-lg:rounded-xl max-lg:bg-[#F7F9F5] max-lg:px-3.5 max-lg:py-3 max-lg:text-[13.5px] max-lg:leading-[1.7]">{verse.swahiliTranslation}</p>
+          <p className="text-left text-base leading-relaxed text-foreground max-lg:rounded-xl max-lg:bg-[var(--m-paper)] max-lg:px-3.5 max-lg:py-3 max-lg:text-[13.5px] max-lg:leading-[1.7]">{verse.swahiliTranslation}</p>
 
           {verse.tafsir && (
             <Collapsible open={showTafsir} onOpenChange={setShowTafsir}>
@@ -102,14 +102,14 @@ export function VerseCard({ verse }: VerseCardProps) {
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-4">
-                <div className="rounded-lg bg-muted p-4 max-lg:rounded-xl max-lg:border max-lg:border-[#DCE5DE] max-lg:bg-[#F7F9F5]">
+                <div className="rounded-lg bg-muted p-4 max-lg:rounded-xl max-lg:border max-lg:border-[var(--m-line)] max-lg:bg-[var(--m-paper)]">
                   <p className="text-sm leading-relaxed text-muted-foreground">{verse.tafsir}</p>
                 </div>
               </CollapsibleContent>
             </Collapsible>
           )}
 
-          <div className="flex items-center gap-2 border-t border-dashed pt-3 max-lg:border-[#DCE5DE]">
+          <div className="flex items-center gap-2 border-t border-dashed pt-3 max-lg:border-[var(--m-line)]">
             <Button variant="outline" size="sm" onClick={handleCopy} className="flex-1 bg-transparent transition-transform duration-150 touch-manipulation active:scale-95 max-lg:min-h-11 max-lg:rounded-full">
               <Copy className="mr-2 h-4 w-4" />
               Nakili

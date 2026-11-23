@@ -43,11 +43,11 @@ export default async function BookReaderPage({ params }: Props) {
         )}
       </header>
 
-      <Card className="relative z-10 mb-6 overflow-hidden border-primary/15 max-lg:-mt-[56px] max-lg:rounded-[22px] max-lg:border-[#DCE5DE] max-lg:shadow-[0_12px_28px_rgba(5,46,39,0.14)]">
+      <Card className="relative z-10 mb-6 overflow-hidden border-primary/15 max-lg:-mt-[56px] max-lg:rounded-[22px] max-lg:border-[var(--m-line)] max-lg:shadow-[0_12px_28px_rgba(5,46,39,0.14)]">
         {/* Compact mobile cover and metadata card */}
         <CardContent className="hidden p-3 max-lg:block">
           <div className="flex items-start gap-3">
-            <div className="relative h-[154px] w-[108px] flex-none overflow-hidden rounded-[14px] bg-[#F1F4EE] shadow-sm">
+            <div className="relative h-[154px] w-[108px] flex-none overflow-hidden rounded-[14px] bg-[var(--m-chokaa)] shadow-sm">
               {book.coverUrl ? (
                 <Image src={book.coverUrl} alt={`Jalada la ${book.title}`} fill sizes="108px" className="object-cover" />
               ) : (
@@ -60,8 +60,8 @@ export default async function BookReaderPage({ params }: Props) {
                 <span className="line-clamp-2">{book.author}</span>
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {book.publishedYear && <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F4EE] px-2 py-1 text-[10.5px] font-semibold text-[#5E7A72]"><Calendar aria-hidden="true" className="h-3 w-3" />{book.publishedYear}</span>}
-                {book.totalPages && <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F4EE] px-2 py-1 text-[10.5px] font-semibold text-[#5E7A72]"><BookOpen aria-hidden="true" className="h-3 w-3" />{book.totalPages} kurasa</span>}
+                {book.publishedYear && <span className="inline-flex items-center gap-1 rounded-full bg-[var(--m-chokaa)] px-2 py-1 text-[10.5px] font-semibold text-[var(--m-ink-soft)]"><Calendar aria-hidden="true" className="h-3 w-3" />{book.publishedYear}</span>}
+                {book.totalPages && <span className="inline-flex items-center gap-1 rounded-full bg-[var(--m-chokaa)] px-2 py-1 text-[10.5px] font-semibold text-[var(--m-ink-soft)]"><BookOpen aria-hidden="true" className="h-3 w-3" />{book.totalPages} kurasa</span>}
               </div>
               <p className="mt-2.5 line-clamp-4 text-[11.5px] leading-[1.55] text-muted-foreground">{book.description}</p>
             </div>
@@ -103,8 +103,8 @@ export default async function BookReaderPage({ params }: Props) {
       </Card>
 
       {/* Reader */}
-      <Card className="border-border/50 max-lg:overflow-hidden max-lg:rounded-[20px] max-lg:border-[#DCE5DE]">
-        <CardHeader className="border-b pb-3 max-lg:bg-white max-lg:px-4 max-lg:py-3.5">
+      <Card className="border-border/50 max-lg:overflow-hidden max-lg:rounded-[20px] max-lg:border-[var(--m-line)]">
+        <CardHeader className="border-b pb-3 max-lg:bg-[var(--m-surface)] max-lg:px-4 max-lg:py-3.5">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold max-lg:font-fraunces max-lg:text-[18px] max-lg:font-bold">Kisomaji cha Kitabu</h2>
             <Badge variant="outline" className="text-xs max-lg:border-[#C8A04A]/40 max-lg:text-[#765913]">{book.language}</Badge>

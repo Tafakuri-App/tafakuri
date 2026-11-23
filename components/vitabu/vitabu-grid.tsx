@@ -107,7 +107,7 @@ export function VitabuGrid({ books }: VitabuGridProps) {
             type="button"
             aria-pressed={category === item}
             onClick={() => setCategory(item)}
-            className={`min-h-10 shrink-0 rounded-full border px-3.5 text-[12.5px] font-semibold ${category === item ? "border-primary bg-primary text-white" : "border-border bg-white text-foreground"}`}
+            className={`min-h-10 shrink-0 rounded-full border px-3.5 text-[12.5px] font-semibold ${category === item ? "border-primary bg-primary text-white" : "border-border bg-[var(--m-surface)] text-foreground"}`}
           >
             {item}
           </button>

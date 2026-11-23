@@ -58,23 +58,23 @@ export function QuranTabs({ surahs, title, description }: QuranTabsProps) {
       {lastRead && <ResumeCard last={lastRead} />}
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 max-lg:mb-5 max-lg:gap-3">
-        <TabsList className="h-11 w-full sm:w-auto grid grid-cols-2 sm:inline-flex max-lg:grid max-lg:h-11 max-lg:w-full max-lg:grid-cols-2 max-lg:rounded-[14px] max-lg:bg-[#E4EBE5] max-lg:p-1">
+        <TabsList className="h-11 w-full sm:w-auto grid grid-cols-2 sm:inline-flex max-lg:grid max-lg:h-11 max-lg:w-full max-lg:grid-cols-2 max-lg:rounded-[14px] max-lg:bg-[var(--m-greygreen)] max-lg:p-1">
           <TabsTrigger
             value="surah"
-            className="text-sm font-medium px-6 max-lg:rounded-[11px] max-lg:px-0 max-lg:text-[13px] max-lg:font-bold max-lg:data-[state=active]:bg-white max-lg:data-[state=active]:text-primary max-lg:data-[state=active]:shadow-[0_2px_6px_rgba(5,46,39,0.1)]"
+            className="text-sm font-medium px-6 max-lg:rounded-[11px] max-lg:px-0 max-lg:text-[13px] max-lg:font-bold max-lg:data-[state=active]:bg-white max-lg:data-[state=active]:text-[var(--m-pill-ink)] max-lg:data-[state=active]:shadow-[0_2px_6px_rgba(5,46,39,0.1)]"
           >
             Sura
           </TabsTrigger>
           <TabsTrigger
             value="juz"
-            className="text-sm font-medium px-6 max-lg:rounded-[11px] max-lg:px-0 max-lg:text-[13px] max-lg:font-bold max-lg:data-[state=active]:bg-white max-lg:data-[state=active]:text-primary max-lg:data-[state=active]:shadow-[0_2px_6px_rgba(5,46,39,0.1)]"
+            className="text-sm font-medium px-6 max-lg:rounded-[11px] max-lg:px-0 max-lg:text-[13px] max-lg:font-bold max-lg:data-[state=active]:bg-white max-lg:data-[state=active]:text-[var(--m-pill-ink)] max-lg:data-[state=active]:shadow-[0_2px_6px_rgba(5,46,39,0.1)]"
           >
             Juzu
           </TabsTrigger>
         </TabsList>
 
         <Select value={sortOrder} onValueChange={(value: "ascending" | "descending") => setSortOrder(value)}>
-          <SelectTrigger className="w-full sm:w-[200px] h-11 max-lg:h-11 max-lg:rounded-[14px] max-lg:border-[#DCE5DE] max-lg:bg-white max-lg:text-[12px]">
+          <SelectTrigger className="w-full sm:w-[200px] h-11 max-lg:h-11 max-lg:rounded-[14px] max-lg:border-[var(--m-line)] max-lg:bg-[var(--m-surface)] max-lg:text-[12px]">
             <span className="text-xs text-muted-foreground mr-1">PANGA:</span>
             <SelectValue />
           </SelectTrigger>

@@ -34,7 +34,7 @@ export function SautiMobileDetail({ audio }: { audio: Audio }) {
   }))
 
   return (
-    <section className="overflow-hidden rounded-[22px] border border-[#C8A04A]/50 bg-white shadow-[0_14px_30px_rgba(5,46,39,0.15)]">
+    <section className="overflow-hidden rounded-[22px] border border-[#C8A04A]/50 bg-[var(--m-surface)] shadow-[0_14px_30px_rgba(5,46,39,0.15)]">
       <div className="bg-gradient-to-br from-[#0B4A3D] to-[#052E27] p-[18px] text-white">
         <small className="text-xs font-bold text-[#F3E7C6]">Sikiliza sasa</small>
         <h2 className="font-fraunces mt-0.5 text-[22px] font-bold leading-tight">{audio.title}</h2>

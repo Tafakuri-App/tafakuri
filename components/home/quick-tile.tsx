@@ -4,14 +4,14 @@ import { cn } from "@/lib/utils"
 
 // Mockup "Gundua" tile tints — soft category colors on white cards.
 const tones = {
-  emerald: "bg-[#DDF0E7] text-[#0B5D4B]", // Qur'ani — mint
-  amber: "bg-[#F7ECCF] text-[#9A7516]", // Hadith — sand
-  rose: "bg-[#E3ECF6] text-[#3D6E9E]", // Dua — sky
-  violet: "bg-[#F6E4DC] text-[#A05C3B]", // Adhkar — clay
-  indigo: "bg-[#E8E2F3] text-[#66519B]", // Vitabu — lilac
-  sky: "bg-[#DCEFEF] text-[#0B5D4B]", // Sauti — teal
-  red: "bg-[#F9E1E6] text-[#A04A63]", // Video — rose
-  teal: "bg-[#E4EBE5] text-[#11302A]", // Makala — grey-green
+  emerald: "bg-[var(--m-mint)] text-[var(--m-emerald)]", // Qur'ani — mint
+  amber: "bg-[var(--m-sand)] text-[var(--m-amber)]", // Hadith — sand
+  rose: "bg-[var(--m-skychip)] text-[var(--m-sky)]", // Dua — sky
+  violet: "bg-[var(--m-claychip)] text-[var(--m-clay)]", // Adhkar — clay
+  indigo: "bg-[var(--m-lilacchip)] text-[var(--m-lilac)]", // Vitabu — lilac
+  sky: "bg-[var(--m-tealchip)] text-[var(--m-emerald)]", // Sauti — teal
+  red: "bg-[var(--m-rosechip)] text-[var(--m-rose)]", // Video — rose
+  teal: "bg-[var(--m-greygreen)] text-[var(--m-wino)]", // Makala — grey-green
 } as const
 
 export type QuickTileTone = keyof typeof tones
@@ -33,7 +33,7 @@ export function QuickTile({ title, description, icon: Icon, href, tone }: QuickT
   return (
     <Link
       href={href}
-      className="group flex min-h-[128px] flex-col rounded-[18px] border border-[#DCE5DE] bg-white p-3.5 outline-none transition-transform duration-150 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="group flex min-h-[128px] flex-col rounded-[18px] border border-[var(--m-line)] bg-[var(--m-surface)] p-3.5 outline-none transition-transform duration-150 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring/50"
     >
       <span
         className={cn(

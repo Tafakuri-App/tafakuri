@@ -186,7 +186,7 @@ export default async function SearchPage({ searchParams }: Props) {
           <p className="text-sm text-muted-foreground">Andika neno la kutafuta ili kuona matokeo.</p>
           <div className="mt-3 flex flex-wrap gap-2" aria-label="Mapendekezo ya kutafuta">
             {SUGGESTIONS.map((s) => (
-              <Link key={s} href={`/search?q=${encodeURIComponent(s)}`} className="tap inline-flex min-h-10 items-center rounded-full border border-[#DCE5DE] bg-white px-3.5 text-[12.5px] font-semibold text-foreground">
+              <Link key={s} href={`/search?q=${encodeURIComponent(s)}`} className="tap inline-flex min-h-10 items-center rounded-full border border-[var(--m-line)] bg-[var(--m-surface)] px-3.5 text-[12.5px] font-semibold text-foreground">
                 {s}
               </Link>
             ))}
@@ -195,7 +195,7 @@ export default async function SearchPage({ searchParams }: Props) {
       ) : totalResults === 0 ? (
         <>
           {/* Mobile: soft empty card */}
-          <p className="mt-3 rounded-2xl border border-[#DCE5DE] bg-white px-4 py-6 text-center text-[13px] text-muted-foreground lg:hidden">
+          <p className="mt-3 rounded-2xl border border-[var(--m-line)] bg-[var(--m-surface)] px-4 py-6 text-center text-[13px] text-muted-foreground lg:hidden">
             Hakuna matokeo yaliyopatikana kwa &quot;{query}&quot;.
           </p>
           {/* Desktop: original empty card */}
@@ -215,7 +215,7 @@ export default async function SearchPage({ searchParams }: Props) {
                   key={t.key}
                   href={`/search?q=${encodeURIComponent(query)}&tab=${t.key}`}
                   aria-current={activeTab === t.key ? "true" : undefined}
-                  className={`tap inline-flex min-h-10 shrink-0 items-center rounded-full border px-3.5 text-[12.5px] font-semibold ${activeTab === t.key ? "border-[#0B5D4B] bg-[#0B5D4B] text-white" : "border-[#DCE5DE] bg-white text-foreground"}`}
+                  className={`tap inline-flex min-h-10 shrink-0 items-center rounded-full border px-3.5 text-[12.5px] font-semibold ${activeTab === t.key ? "border-[#0B5D4B] bg-[#0B5D4B] text-white" : "border-[var(--m-line)] bg-[var(--m-surface)] text-foreground"}`}
                 >
                   {t.label} ({t.count})
                 </Link>
@@ -291,15 +291,15 @@ function EmptyState({ text }: { text: string }) {
 }
 
 function MobileEmpty({ text }: { text: string }) {
-  return <p className="rounded-2xl border border-[#DCE5DE] bg-white px-4 py-6 text-center text-[13px] text-muted-foreground">{text}</p>
+  return <p className="rounded-2xl border border-[var(--m-line)] bg-[var(--m-surface)] px-4 py-6 text-center text-[13px] text-muted-foreground">{text}</p>
 }
 
 /* ---------------- Mobile mockup-style result rows ---------------- */
 
 function MobileVerseRow({ verse, surahName }: { verse: ReturnType<typeof mapQuranVerse>; surahName?: string }) {
   return (
-    <Link href={`/quran/${verse.surahNumber}#aya-${verse.verseNumber}`} className="tap block rounded-2xl border border-[#DCE5DE] bg-white p-3.5 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="inline-flex max-w-full truncate rounded-full bg-[#F1F4EE] px-2.5 py-1 text-[10.5px] font-bold text-primary">
+    <Link href={`/quran/${verse.surahNumber}#aya-${verse.verseNumber}`} className="tap block rounded-2xl border border-[var(--m-line)] bg-[var(--m-surface)] p-3.5 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <span className="inline-flex max-w-full truncate rounded-full bg-[var(--m-chokaa)] px-2.5 py-1 text-[10.5px] font-bold text-primary">
         {surahName ?? `Surah ${verse.surahNumber}`} · {verse.surahNumber}:{verse.verseNumber}
       </span>
       <p className="arabic-text mt-2 text-right leading-loose text-foreground">{verse.arabicText}</p>
@@ -310,10 +310,10 @@ function MobileVerseRow({ verse, surahName }: { verse: ReturnType<typeof mapQura
 
 function MobileHadithRow({ hadith }: { hadith: ReturnType<typeof mapHadith> }) {
   return (
-    <Link href="/hadith" className="tap relative block overflow-hidden rounded-2xl border border-[#DCE5DE] bg-white p-3.5 pl-[18px] shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <Link href="/hadith" className="tap relative block overflow-hidden rounded-2xl border border-[var(--m-line)] bg-[var(--m-surface)] p-3.5 pl-[18px] shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <span aria-hidden="true" className="absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-[#C8A04A]" />
       {hadith.categories[0] && (
-        <span className="inline-flex max-w-full truncate rounded-full bg-[#F1F4EE] px-2.5 py-1 text-[10.5px] font-bold text-primary">{hadith.categories[0]}</span>
+        <span className="inline-flex max-w-full truncate rounded-full bg-[var(--m-chokaa)] px-2.5 py-1 text-[10.5px] font-bold text-primary">{hadith.categories[0]}</span>
       )}
       <p className="mt-1.5 line-clamp-3 text-[13px] leading-[1.6] text-foreground/90">{hadith.swahiliTranslation}</p>
       <span className="mt-1.5 block text-[11px] text-muted-foreground">{hadith.narrator} · {hadith.source}</span>
@@ -323,7 +323,7 @@ function MobileHadithRow({ hadith }: { hadith: ReturnType<typeof mapHadith> }) {
 
 function MobileDuaRow({ dua }: { dua: ReturnType<typeof mapDua> }) {
   return (
-    <Link href="/dua" className="tap relative block overflow-hidden rounded-2xl border border-[#DCE5DE] bg-white p-3.5 pl-[18px] shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <Link href="/dua" className="tap relative block overflow-hidden rounded-2xl border border-[var(--m-line)] bg-[var(--m-surface)] p-3.5 pl-[18px] shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <span aria-hidden="true" className="absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-[#C8A04A]" />
       <p className="arabic-text text-right leading-loose text-foreground">{dua.arabicText}</p>
       <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-[1.55] text-muted-foreground">{dua.swahiliTranslation}</p>
@@ -334,7 +334,7 @@ function MobileDuaRow({ dua }: { dua: ReturnType<typeof mapDua> }) {
 
 function MobileArticleRow({ article, index }: { article: ReturnType<typeof mapArticle>; index: number }) {
   return (
-    <article className="flex gap-3 rounded-2xl border border-[#DCE5DE] bg-white p-2.5">
+    <article className="flex gap-3 rounded-2xl border border-[var(--m-line)] bg-[var(--m-surface)] p-2.5">
       <Link href={`/articles/${article.id}`} style={rowGradientStyle(index)} className="tap relative grid h-[88px] w-[88px] shrink-0 place-items-center thumb-pattern rounded-xl p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {article.imageUrl ? <Image src={article.imageUrl} alt="" fill sizes="88px" unoptimized className="object-cover rounded-xl" /> : <FileText aria-hidden="true" className="h-7 w-7 text-white/80" />}
         {article.categories[0] && <span className="relative max-w-full truncate rounded-full bg-white/95 px-1.5 py-0.5 text-[9px] font-bold text-primary">{article.categories[0]}</span>}
@@ -351,15 +351,15 @@ function MobileMediaRow({ item }: { item: { id: string; type: "book" | "audio" |
   const Icon = mediaTypeIcon[item.type]
   const basePath = item.type === "book" ? "/vitabu" : item.type === "audio" ? "/sauti" : "/video"
   return (
-    <Link href={`${basePath}/${item.id}`} className="tap flex items-center gap-3 rounded-2xl border border-[#DCE5DE] bg-white p-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F1F4EE] text-primary">
+    <Link href={`${basePath}/${item.id}`} className="tap flex items-center gap-3 rounded-2xl border border-[var(--m-line)] bg-[var(--m-surface)] p-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--m-chokaa)] text-primary">
         <Icon className="h-[18px] w-[18px]" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13.5px] font-bold">{item.title}</span>
         {item.author && <span className="block truncate text-[11.5px] text-muted-foreground">{item.author}</span>}
       </span>
-      <span className="shrink-0 rounded-full border border-[#DCE5DE] px-2.5 py-1 text-[10.5px] font-bold text-muted-foreground">{mediaTypeLabel[item.type]}</span>
+      <span className="shrink-0 rounded-full border border-[var(--m-line)] px-2.5 py-1 text-[10.5px] font-bold text-muted-foreground">{mediaTypeLabel[item.type]}</span>
     </Link>
   )
 }

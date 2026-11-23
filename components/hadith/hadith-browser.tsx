@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useMemo, useState } from "react"
-import { Bookmark, BookmarkCheck, Copy, Share2, Sparkles, Star } from "lucide-react"
+import { Bookmark, BookmarkCheck, Copy, Share2, Sparkles } from "lucide-react"
 import { CopyActionsSheet } from "@/components/ui/copy-actions-sheet"
 import { MobileSearchHeader } from "@/components/ui/mobile-search-header"
 import { useBookmarks } from "@/hooks/use-bookmarks"
@@ -14,13 +14,6 @@ import { cn } from "@/lib/utils"
 interface HadithBrowserProps {
   dailyHadith: Hadith | null
   hadiths: Hadith[]
-}
-
-/** Short quote-style row title (mockup .row b). */
-function shortTitle(text: string) {
-  const words = text.split(" ")
-  const t = words.slice(0, 6).join(" ")
-  return words.length > 6 ? `${t}…` : t
 }
 
 function RowActions({ hadith, daily = false }: { hadith: Hadith; daily?: boolean }) {
@@ -64,11 +57,11 @@ function RowActions({ hadith, daily = false }: { hadith: Hadith; daily?: boolean
   }, [hadith, toast])
 
   return (
-    <div className={cn("mt-3 flex gap-2 border-t border-dashed border-[#DCE5DE] pt-3", daily ? "justify-center" : "justify-start")}>
+    <div className={cn("mt-3 flex gap-2 border-t border-dashed border-[var(--m-line)] pt-3", daily ? "justify-center" : "justify-start")}>
       <button
         type="button"
         onClick={handleBookmark}
-        className="flex min-h-11 items-center gap-1.5 rounded-full bg-[#F1F4EE] px-3 py-1.5 text-xs font-semibold text-primary active:scale-95"
+        className="flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--m-chokaa)] px-3 py-1.5 text-xs font-semibold text-primary active:scale-95"
       >
         {bookmarked ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
         {bookmarked ? "Imehifadhiwa" : "Hifadhi"}
@@ -78,7 +71,7 @@ function RowActions({ hadith, daily = false }: { hadith: Hadith; daily?: boolean
           <button
             type="button"
             disabled={downloading}
-            className="flex min-h-11 items-center gap-1.5 rounded-full bg-[#F1F4EE] px-3 py-1.5 text-xs font-semibold text-primary active:scale-95"
+            className="flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--m-chokaa)] px-3 py-1.5 text-xs font-semibold text-primary active:scale-95"
           >
             <Copy className="h-3.5 w-3.5" />
             Nakili
@@ -95,7 +88,7 @@ function RowActions({ hadith, daily = false }: { hadith: Hadith; daily?: boolean
           const shared = await shareContent("Hadith", text)
           if (!shared) toast({ title: "Kushiriki hakuwezekani", description: "Nakili maandishi badala yake" })
         }}
-        className="flex min-h-11 items-center gap-1.5 rounded-full bg-[#F1F4EE] px-3 py-1.5 text-xs font-semibold text-primary active:scale-95"
+        className="flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--m-chokaa)] px-3 py-1.5 text-xs font-semibold text-primary active:scale-95"
       >
         <Share2 className="h-3.5 w-3.5" />
         Shiriki
@@ -108,7 +101,7 @@ function RowActions({ hadith, daily = false }: { hadith: Hadith; daily?: boolean
 function HadithRow({ hadith, daily = false, overlapsHeader = false }: { hadith: Hadith; daily?: boolean; overlapsHeader?: boolean }) {
   const pill = hadith.categories[0]
   return (
-    <article className={cn(daily ? "mihrab relative overflow-hidden px-[22px] pb-5 pt-8 text-center" : "gold-bar rounded-[18px] border border-[#DCE5DE] bg-white p-[18px]", overlapsHeader && "relative z-10 -mt-[56px]")}>
+    <article className={cn(daily ? "mihrab relative overflow-hidden px-[22px] pb-5 pt-8 text-center" : "gold-bar rounded-[18px] border border-[var(--m-line)] bg-[var(--m-surface)] p-[18px]", overlapsHeader && "relative z-10 -mt-[56px]")}>
       {daily ? (
         <div className="flex flex-col items-center">
           <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-primary">
@@ -116,24 +109,27 @@ function HadithRow({ hadith, daily = false, overlapsHeader = false }: { hadith: 
             Hadith ya Leo
           </span>
           <span className="mt-1 text-xs text-muted-foreground">Mafundisho ya Mtume Muhammad (S.A.W)</span>
-          {pill && <span className="mt-2 rounded-full bg-[#F7ECCF] px-2.5 py-0.5 text-[11px] font-bold text-[#7A5C16]">{pill}</span>}
+          {pill && <span className="mt-2 rounded-full bg-[var(--m-sand)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--m-golddim)]">{pill}</span>}
         </div>
       ) : (
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-primary">
-            <Star className="h-3.5 w-3.5 fill-[#C8A04A] text-[#C8A04A]" />
-            {shortTitle(hadith.swahiliTranslation)}
+            {hadith.narrator}
           </span>
-          {pill && <span className="rounded-full bg-[#F7ECCF] px-2.5 py-0.5 text-[11px] font-bold text-[#7A5C16]">{pill}</span>}
+          {pill && <span className="rounded-full bg-[var(--m-sand)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--m-golddim)]">{pill}</span>}
         </div>
       )}
-      <p className={cn("arabic-text leading-[1.9] text-[#052E27]", daily ? "mt-3 text-center text-[27px]" : "mt-2.5 text-right text-[20px]")} dir="rtl">
+      <p className={cn("arabic-text leading-[1.9] text-[var(--m-ink)]", daily ? "mt-3 text-center text-[27px]" : "mt-2.5 text-right text-[20px]")} dir="rtl">
         {hadith.arabicText}
       </p>
       <p className={cn("mt-1.5 text-sm leading-relaxed text-foreground", daily && "text-center")}>{hadith.swahiliTranslation}</p>
       <p className={cn("mt-2 text-[11.5px] leading-snug text-muted-foreground", daily && "text-center")}>
-        Msimuliaji: {hadith.narrator}
-        <br />
+        {daily && (
+          <>
+            Msimuliaji: {hadith.narrator}
+            <br />
+          </>
+        )}
         Chanzo: {hadith.source}
       </p>
       <RowActions hadith={hadith} daily={daily} />
@@ -214,7 +210,7 @@ export function HadithBrowser({ dailyHadith, hadiths }: HadithBrowserProps) {
               "shrink-0 rounded-full border px-3.5 py-2 text-[12.5px] font-semibold transition-colors",
               active === c
                 ? "border-[#0B5D4B] bg-[#0B5D4B] text-white"
-                : "border-[#DCE5DE] bg-white text-foreground",
+                : "border-[var(--m-line)] bg-[var(--m-surface)] text-foreground",
             )}
           >
             {c}
@@ -234,7 +230,7 @@ export function HadithBrowser({ dailyHadith, hadiths }: HadithBrowserProps) {
           <button
             type="button"
             onClick={() => setVisibleLimit((limit) => limit + 40)}
-            className="min-h-11 w-full rounded-full border border-border bg-white text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-11 w-full rounded-full border border-border bg-[var(--m-surface)] text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Onyesha hadith nyingine
           </button>

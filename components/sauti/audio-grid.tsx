@@ -105,7 +105,7 @@ export function AudioGrid({ audios }: AudioGridProps) {
 
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden" role="group" aria-label="Chuja sauti kwa aina">
         {categories.map((item) => (
-          <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`min-h-10 shrink-0 rounded-full border px-3.5 text-[12.5px] font-semibold ${category === item ? "border-primary bg-primary text-white" : "border-border bg-white text-foreground"}`}>
+          <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`min-h-10 shrink-0 rounded-full border px-3.5 text-[12.5px] font-semibold ${category === item ? "border-primary bg-primary text-white" : "border-border bg-[var(--m-surface)] text-foreground"}`}>
             {item}
           </button>
         ))}
@@ -129,8 +129,8 @@ export function AudioGrid({ audios }: AudioGridProps) {
           </Link>
         )}
         {filtered.slice(1).map((audio) => (
-          <Link key={audio.id} href={`/sauti/${audio.id}`} className="flex min-h-[66px] items-center gap-3 rounded-2xl border border-border bg-white p-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#E4F0EA] text-primary"><Play className="ml-0.5 h-[18px] w-[18px] fill-current" /></span>
+          <Link key={audio.id} href={`/sauti/${audio.id}`} className="flex min-h-[66px] items-center gap-3 rounded-2xl border border-border bg-[var(--m-surface)] p-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--m-seamint)] text-primary"><Play className="ml-0.5 h-[18px] w-[18px] fill-current" /></span>
             <span className="min-w-0 flex-1"><span className="block line-clamp-1 text-[14.5px] font-bold">{audio.title}</span><span className="block line-clamp-1 text-xs text-muted-foreground">{audio.categories[0] ?? audio.author}</span></span>
             <span className="shrink-0 text-xs font-semibold text-primary">{audio.durationSeconds ? formatDuration(audio.durationSeconds) : "Sikiliza"}</span>
           </Link>

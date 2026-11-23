@@ -88,7 +88,7 @@ export default async function YoutubeChannelPage({ params }: Props) {
       </div>
 
       {/* Mobile featured channel card overlaps the header like the other mobile detail pages. */}
-      <section className="relative z-10 -mt-[56px] overflow-hidden rounded-[22px] border border-[#DCE5DE] bg-white shadow-[0_12px_28px_rgba(5,46,39,0.14)] lg:hidden">
+      <section className="relative z-10 -mt-[56px] overflow-hidden rounded-[22px] border border-[var(--m-line)] bg-[var(--m-surface)] shadow-[0_12px_28px_rgba(5,46,39,0.14)] lg:hidden">
         <PlaylistEmbed playlistId={channel.playlistId} title={channel.name} />
         <div className="space-y-3 p-4">
           <CategoryBadges categories={channel.categories} />
@@ -107,7 +107,7 @@ export default async function YoutubeChannelPage({ params }: Props) {
         {otherChannels.length > 0 ? (
           <div className="grid gap-2.5 sm:grid-cols-2">
             {otherChannels.map((item) => (
-              <Link key={item.id} href={`/video/youtube/${item.id}`} className="tap group flex min-w-0 items-center gap-3 rounded-2xl border border-[#DCE5DE] bg-white p-2.5 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Link key={item.id} href={`/video/youtube/${item.id}`} className="tap group flex min-w-0 items-center gap-3 rounded-2xl border border-[var(--m-line)] bg-[var(--m-surface)] p-2.5 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <span className="relative grid h-[68px] w-[88px] flex-none place-items-center overflow-hidden rounded-xl thumb-pattern text-white">
                   {item.coverUrl ? <Image src={item.coverUrl} alt="" fill sizes="88px" className="object-cover" /> : <Youtube aria-hidden="true" className="relative h-7 w-7" />}
                   {item.coverUrl && <Youtube aria-hidden="true" className="relative h-5 w-5 drop-shadow" />}
@@ -121,7 +121,7 @@ export default async function YoutubeChannelPage({ params }: Props) {
             ))}
           </div>
         ) : (
-          <p className="rounded-2xl border border-[#DCE5DE] bg-white px-4 py-4 text-[12.5px] text-muted-foreground">
+          <p className="rounded-2xl border border-[var(--m-line)] bg-[var(--m-surface)] px-4 py-4 text-[12.5px] text-muted-foreground">
             Hakuna kituo kingine kwa sasa. <Link href="/video" className="font-bold text-primary">Angalia video zote.</Link>
           </p>
         )}

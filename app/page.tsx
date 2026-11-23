@@ -107,7 +107,7 @@ export default async function HomePage() {
           <section aria-label="Tafakuri ya Leo" className="relative z-10 -mt-[56px]">
             {dailyVerse && <DailyVerseCard verse={dailyVerse} surahName={dailySurahName} />}
             <div className="mt-3">
-              <AdhkarWidget rotationSettings={rotationSettings} compact initialSlot="asubuhi" />
+              <AdhkarWidget rotationSettings={rotationSettings} compact />
             </div>
           </section>
 
@@ -133,7 +133,7 @@ export default async function HomePage() {
             />
             <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {latestArticles.map((article) => (
-                <Link key={article.id} href={`/articles/${article.id}`} className="w-[250px] shrink-0 snap-start overflow-hidden rounded-[18px] border border-border bg-white outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Link key={article.id} href={`/articles/${article.id}`} className="w-[250px] shrink-0 snap-start overflow-hidden rounded-[18px] border border-border bg-[var(--m-surface)] outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <div className="relative flex h-[112px] items-end bg-gradient-to-br from-[#0B5D4B] to-[#052E27] p-2.5 star-pattern">
                     {article.imageUrl && <Image src={article.imageUrl} alt="" fill sizes="250px" unoptimized className="object-cover" />}
                     {article.categories[0] && <span className="relative rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-primary">{article.categories[0]}</span>}

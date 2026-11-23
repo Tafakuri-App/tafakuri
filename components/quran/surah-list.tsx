@@ -31,7 +31,7 @@ export function SurahList({ surahs, sortOrder = "ascending" }: SurahListProps) {
             onClick={() => setSelectedId(surah.id)}
           >
             <Card
-              className={`transition-all hover:shadow-md cursor-pointer border p-4 max-lg:rounded-[18px] max-lg:border-[#DCE5DE] max-lg:p-4 max-lg:shadow-none ${
+              className={`transition-all hover:shadow-md cursor-pointer border p-4 max-lg:rounded-[18px] max-lg:border-[var(--m-line)] max-lg:p-4 max-lg:shadow-none ${
                 isActive
                   ? "bg-primary/5 border-primary text-primary"
                   : "hover:border-primary/30"
@@ -41,13 +41,13 @@ export function SurahList({ surahs, sortOrder = "ascending" }: SurahListProps) {
                 {/* Gold diamond number marker on mobile, matching the Juz card. */}
                 <div className="flex-shrink-0 w-11 h-11 flex items-center justify-center">
                   <div
-                    className={`w-9 h-9 rotate-45 rounded-sm flex items-center justify-center max-lg:h-10 max-lg:w-10 max-lg:rounded-[6px] max-lg:border max-lg:border-[#C8A04A]/60 max-lg:bg-[#F7ECCF] ${
+                    className={`w-9 h-9 rotate-45 rounded-sm flex items-center justify-center max-lg:h-10 max-lg:w-10 max-lg:rounded-[6px] max-lg:border max-lg:border-[#C8A04A]/60 max-lg:bg-[var(--m-sand)] ${
                       isActive ? "bg-primary max-lg:bg-[#D8B25C]" : "bg-muted"
                     }`}
                   >
                     <span
                       className={`text-sm font-bold -rotate-45 max-lg:text-[13px] ${
-                        isActive ? "text-primary-foreground max-lg:text-[#052E27]" : "text-foreground max-lg:text-[#9A7516]"
+                        isActive ? "text-primary-foreground max-lg:text-[#052E27]" : "text-foreground max-lg:text-[var(--m-amber)]"
                       }`}
                     >
                       {surah.id}
@@ -75,7 +75,7 @@ export function SurahList({ surahs, sortOrder = "ascending" }: SurahListProps) {
 
                 {/* Arabic name + verse count */}
                 <div className="flex-shrink-0 text-right">
-                  <p className="arabic-text text-xl mb-0.5 leading-none max-lg:text-2xl max-lg:text-[#052E27]">{surah.arabicName}</p>
+                  <p className="arabic-text text-xl mb-0.5 leading-none max-lg:text-2xl max-lg:text-[var(--m-ink)]">{surah.arabicName}</p>
                   <p
                     className={`text-xs ${
                       isActive ? "text-primary/80" : "text-muted-foreground"

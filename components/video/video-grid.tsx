@@ -111,7 +111,7 @@ export function VideoGrid({ videos, searchQuery, onSearchQueryChange, hideMobile
 
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden" role="group" aria-label="Chuja video kwa aina">
         {CATEGORIES.map((item) => (
-          <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`min-h-10 shrink-0 rounded-full border px-3.5 text-[12.5px] font-semibold ${category === item ? "border-primary bg-primary text-white" : "border-border bg-white text-foreground"}`}>
+          <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`min-h-10 shrink-0 rounded-full border px-3.5 text-[12.5px] font-semibold ${category === item ? "border-primary bg-primary text-white" : "border-border bg-[var(--m-surface)] text-foreground"}`}>
             {item}
           </button>
         ))}
@@ -127,7 +127,7 @@ export function VideoGrid({ videos, searchQuery, onSearchQueryChange, hideMobile
         {filtered
           .filter((video) => !mobileExcludeId || video.id !== mobileExcludeId)
           .map((video) => (
-          <Link key={video.id} href={`/video/${video.id}`} className="flex gap-3 rounded-2xl border border-border bg-white p-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link key={video.id} href={`/video/${video.id}`} className="flex gap-3 rounded-2xl border border-border bg-[var(--m-surface)] p-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <span className="relative grid h-[80px] w-32 shrink-0 place-items-center overflow-hidden rounded-xl thumb-pattern" style={{ "--thumb-from": "#D8B25C", "--thumb-to": "#8E6B1E" } as CSSProperties}>
               {video.coverUrl && <Image src={video.coverUrl} alt="" fill className="object-cover" />}
               <span className="relative grid h-[30px] w-[30px] place-items-center rounded-full bg-white/95 text-primary"><Play className="ml-0.5 h-3.5 w-3.5 fill-current" /></span>

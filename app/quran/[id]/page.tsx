@@ -85,7 +85,7 @@ export default async function QuranSurahPage({ params }: QuranSurahPageProps) {
         {verses.length > 0 ? (
           verses.map((verse) => <VerseCard key={verse.id} verse={verse} />)
         ) : (
-          <Card className="max-lg:rounded-[20px] max-lg:border-[#DCE5DE] max-lg:shadow-[0_10px_24px_rgba(5,46,39,0.10)]">
+          <Card className="max-lg:rounded-[20px] max-lg:border-[var(--m-line)] max-lg:shadow-[0_10px_24px_rgba(5,46,39,0.10)]">
             <CardHeader>
               <CardDescription>Aya za sura hii hazijawekwa bado. Tafadhali rudi baadaye.</CardDescription>
             </CardHeader>

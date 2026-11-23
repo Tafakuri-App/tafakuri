@@ -114,8 +114,8 @@ export default async function JuzPage({ params }: JuzPageProps) {
           Qur&apos;ani
         </Link>
         <div className="mt-2 flex items-center gap-3">
-          <span aria-hidden="true" className="grid h-12 w-12 shrink-0 rotate-45 place-items-center rounded-[8px] border border-[#C8A04A]/60 bg-[#F7ECCF]">
-            <span className="-rotate-45 font-bold text-[#9A7516]">{juz.number}</span>
+          <span aria-hidden="true" className="grid h-12 w-12 shrink-0 rotate-45 place-items-center rounded-[8px] border border-[#C8A04A]/60 bg-[var(--m-sand)]">
+            <span className="-rotate-45 font-bold text-[var(--m-amber)]">{juz.number}</span>
           </span>
           <div className="min-w-0">
             <h1 className="font-fraunces text-[27px] font-bold leading-tight">Juzu ya {juz.number}</h1>
@@ -138,8 +138,8 @@ export default async function JuzPage({ params }: JuzPageProps) {
           <div key={surah.id}>
             {/* Surah divider */}
             <div className="flex items-center gap-3 mb-4 max-lg:mb-3 max-lg:gap-2.5">
-              <div className="flex-shrink-0 w-9 h-9 rotate-45 bg-muted flex items-center justify-center rounded-sm max-lg:h-10 max-lg:w-10 max-lg:rounded-[6px] max-lg:border max-lg:border-[#C8A04A]/60 max-lg:bg-[#F7ECCF]">
-                <span className="text-xs font-bold -rotate-45 max-lg:text-[#9A7516]">{surah.id}</span>
+              <div className="flex-shrink-0 w-9 h-9 rotate-45 bg-muted flex items-center justify-center rounded-sm max-lg:h-10 max-lg:w-10 max-lg:rounded-[6px] max-lg:border max-lg:border-[#C8A04A]/60 max-lg:bg-[var(--m-sand)]">
+                <span className="text-xs font-bold -rotate-45 max-lg:text-[var(--m-amber)]">{surah.id}</span>
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 flex-wrap">

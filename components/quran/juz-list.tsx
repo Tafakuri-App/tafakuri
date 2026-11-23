@@ -25,11 +25,11 @@ export function JuzList({ surahs, sortOrder = "ascending" }: JuzListProps) {
 
         return (
           <Link key={juz.number} href={`/quran/juz/${juz.number}`}>
-            <Card className="overflow-hidden transition-all hover:shadow-md hover:border-primary/30 cursor-pointer border p-4 max-lg:rounded-[18px] max-lg:border-[#DCE5DE] max-lg:p-4 max-lg:shadow-none">
+            <Card className="overflow-hidden transition-all hover:shadow-md hover:border-primary/30 cursor-pointer border p-4 max-lg:rounded-[18px] max-lg:border-[var(--m-line)] max-lg:p-4 max-lg:shadow-none">
               <div className="flex items-center gap-2 sm:gap-4 max-lg:gap-3.5">
                 {/* Diamond number */}
-                <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rotate-45 bg-muted flex items-center justify-center rounded-sm max-lg:rotate-45 max-lg:rounded-[6px] max-lg:border max-lg:border-[#C8A04A]/60 max-lg:bg-[#F7ECCF]">
-                  <span className="text-sm font-bold -rotate-45 max-lg:text-[#9A7516]">{juz.number}</span>
+                <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rotate-45 bg-muted flex items-center justify-center rounded-sm max-lg:rotate-45 max-lg:rounded-[6px] max-lg:border max-lg:border-[#C8A04A]/60 max-lg:bg-[var(--m-sand)]">
+                  <span className="text-sm font-bold -rotate-45 max-lg:text-[var(--m-amber)]">{juz.number}</span>
                 </div>
 
                 {/* Juz info */}

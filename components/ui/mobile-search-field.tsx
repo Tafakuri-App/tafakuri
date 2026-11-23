@@ -33,7 +33,7 @@ export function MobileSearchField({
 
   return (
     <div className={cn("relative", className)} role={landmark ? "search" : undefined}>
-      <Search aria-hidden="true" className={cn("pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2", night ? "text-[#A9C9BF]" : "text-[#5E7A72")} />
+      <Search aria-hidden="true" className={cn("pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2", night ? "text-[#A9C9BF]" : "text-[var(--m-ink-soft)]")} />
       <input
         type="search"
         name={name}
@@ -47,7 +47,7 @@ export function MobileSearchField({
           "h-12 w-full rounded-[14px] border pl-10 pr-3.5 text-sm outline-none transition-colors focus-visible:ring-2",
           night
             ? "border-[#C8A04A]/40 bg-white/[0.08] text-white placeholder:text-[#A9C9BF] focus-visible:border-[#C8A04A] focus-visible:ring-[#C8A04A]/30"
-            : "border-[#DCE5DE] bg-white text-[#11302A] placeholder:text-[#5E7A72] focus-visible:border-[#0B5D4B] focus-visible:ring-[#0B5D4B]/20",
+            : "border-[var(--m-line)] bg-[var(--m-surface)] text-[var(--m-wino)] placeholder:text-[var(--m-ink-soft)] focus-visible:border-[#0B5D4B] focus-visible:ring-[#0B5D4B]/20",
         )}
       />
     </div>

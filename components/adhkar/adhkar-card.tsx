@@ -8,6 +8,7 @@ import { CopyActionsSheet } from "@/components/ui/copy-actions-sheet"
 import { useBookmarks } from "@/hooks/use-bookmarks"
 import { useToast } from "@/hooks/use-toast"
 import { copyToClipboard, shareContent } from "@/lib/utils/share"
+import { cn } from "@/lib/utils"
 import { drawShareImage, downloadCanvasAsImage } from "@/lib/utils/share-image"
 import { ADHKAR_PROGRESS_EVENT, ADHKAR_PROGRESS_STORAGE_KEY, incrementAdhkarProgress, readAdhkarProgress, writeAdhkarProgress } from "@/lib/utils/adhkar-progress"
 import type { Adhkar } from "@/lib/types"
@@ -115,26 +116,35 @@ export function AdhkarCard({ adhkar }: AdhkarCardProps) {
   }, [adhkar, toast])
 
   return (
-    <Card className="overflow-hidden border border-primary/10 shadow-sm transition-shadow hover:shadow-md max-lg:gold-bar max-lg:rounded-[20px] max-lg:border-[#DCE5DE] max-lg:shadow-[0_4px_14px_rgba(5,46,39,0.06)]">
+    <Card className="overflow-hidden border border-primary/10 shadow-sm transition-shadow hover:shadow-md max-lg:gold-bar max-lg:rounded-[20px] max-lg:border-[var(--m-line)] max-lg:shadow-[0_4px_14px_rgba(5,46,39,0.06)]">
       <CardContent className="p-6 max-lg:p-4">
         <div className="mb-4 flex items-center justify-between gap-2 max-lg:mb-3">
-          <span className="hidden rounded-full bg-[#F7ECCF] px-3 py-1 text-xs font-bold text-[#7A5C16] max-lg:inline-flex">
+          <span className="hidden rounded-full bg-[var(--m-sand)] px-3 py-1 text-xs font-bold text-[var(--m-golddim)] max-lg:inline-flex">
             Mara {adhkar.count}x
           </span>
           <Button
             variant="ghost"
             size="icon"
             onClick={handleBookmark}
-            className="h-9 w-9 max-lg:h-11 max-lg:w-11"
+            className={cn(
+              "h-9 w-9 transition-colors max-lg:grid max-lg:h-11 max-lg:w-11 max-lg:place-items-center max-lg:rounded-full",
+              bookmarked
+                ? "max-lg:bg-[var(--m-seamint)] max-lg:text-[var(--m-emerald)]"
+                : "max-lg:text-primary",
+            )}
             aria-label={bookmarked ? "Ondoa alama" : "Weka alama"}
           >
-            {bookmarked ? <BookmarkCheck className="h-5 w-5 text-primary" /> : <Bookmark className="h-5 w-5" />}
+            {bookmarked ? (
+              <BookmarkCheck className="h-5 w-5 text-primary max-lg:text-current max-lg:fill-current" />
+            ) : (
+              <Bookmark className="h-5 w-5" />
+            )}
           </Button>
         </div>
 
         <div className="space-y-3">
-          <div className="rounded-2xl border border-border/70 bg-[#F7F9F5] px-4 py-5 text-center max-lg:px-3 max-lg:py-4 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
-            <p className="arabic-text text-2xl leading-loose text-foreground max-lg:text-[24px] max-lg:leading-[1.9] max-lg:text-[#052E27]" dir="rtl">
+          <div className="rounded-2xl border border-border/70 bg-[var(--m-paper)] px-4 py-5 text-center max-lg:px-3 max-lg:py-4 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
+            <p className="arabic-text text-2xl leading-loose text-foreground max-lg:text-[24px] max-lg:leading-[1.9] max-lg:text-[var(--m-ink)]" dir="rtl">
               {adhkar.arabicText}
             </p>
           </div>
@@ -142,7 +152,7 @@ export function AdhkarCard({ adhkar }: AdhkarCardProps) {
           <p className="text-left text-base leading-relaxed text-foreground">{adhkar.swahiliTranslation}</p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#F1F4EE] p-3 lg:hidden">
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[var(--m-chokaa)] p-3 lg:hidden">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-muted-foreground">Rudia adhkar hii</p>
             <p className="font-fraunces text-xl font-bold text-primary" aria-live="polite">

@@ -21,7 +21,7 @@ export function VideoFeaturedCard({ video, className = "" }: VideoFeaturedCardPr
   return (
     <Link
       href={`/video/${video.id}`}
-      className={`relative z-10 block overflow-hidden rounded-[20px] border border-border bg-white shadow-[0_14px_30px_rgba(5,46,39,0.14)] outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
+      className={`relative z-10 block overflow-hidden rounded-[20px] border border-border bg-[var(--m-surface)] shadow-[0_14px_30px_rgba(5,46,39,0.14)] outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
     >
       <div className="relative grid h-[190px] place-items-center overflow-hidden thumb-pattern">
         {video.coverUrl && <Image src={video.coverUrl} alt="" fill className="object-cover" />}

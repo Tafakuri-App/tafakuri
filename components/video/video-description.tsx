@@ -12,7 +12,7 @@ export function VideoDescription({ description }: { description: string }) {
   if (!description.trim()) return null
 
   return (
-    <div className="max-lg:rounded-xl max-lg:border max-lg:border-[#DCE5DE] max-lg:bg-[#F7F9F5] max-lg:px-3">
+    <div className="max-lg:rounded-xl max-lg:border max-lg:border-[var(--m-line)] max-lg:bg-[var(--m-paper)] max-lg:px-3">
       <button
         type="button"
         aria-expanded={expanded}

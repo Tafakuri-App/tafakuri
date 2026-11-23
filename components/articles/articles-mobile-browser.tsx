@@ -66,7 +66,7 @@ export function ArticlesMobileBrowser({ articles }: { articles: Article[] }) {
 
       {featured && (
         <div className="relative z-10 -mt-[56px]">
-          <article className="overflow-hidden rounded-[22px] border border-border bg-white shadow-[0_14px_30px_rgba(5,46,39,0.14)]">
+          <article className="overflow-hidden rounded-[22px] border border-border bg-[var(--m-surface)] shadow-[0_14px_30px_rgba(5,46,39,0.14)]">
             <Link href={`/articles/${featured.id}`} className="tap block outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
               <div className="relative h-[170px] thumb-pattern">
                 {featured.imageUrl ? <Image src={featured.imageUrl} alt="" fill sizes="390px" unoptimized className="object-cover" /> : <FileText aria-hidden="true" className="absolute right-5 top-5 h-12 w-12 text-white/25" />}
@@ -84,7 +84,7 @@ export function ArticlesMobileBrowser({ articles }: { articles: Article[] }) {
 
       <div className={`-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${featured ? "mt-4" : "mt-3"}`} role="group" aria-label="Chuja makala kwa mada">
         {["Zote", ...categories].map((item) => (
-          <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`tap min-h-10 shrink-0 select-none rounded-full border px-3.5 text-[12.5px] font-semibold ${category === item ? "border-primary bg-primary text-white" : "border-border bg-white text-foreground"}`}>{item}</button>
+          <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`tap min-h-10 shrink-0 select-none rounded-full border px-3.5 text-[12.5px] font-semibold ${category === item ? "border-primary bg-primary text-white" : "border-border bg-[var(--m-surface)] text-foreground"}`}>{item}</button>
         ))}
       </div>
 
@@ -94,7 +94,7 @@ export function ArticlesMobileBrowser({ articles }: { articles: Article[] }) {
           {filtered.slice(1).map((article, index) => {
             const saved = isBookmarked("article", article.id)
             return (
-              <article key={article.id} className="flex gap-3 rounded-2xl border border-border bg-white p-2.5">
+              <article key={article.id} className="flex gap-3 rounded-2xl border border-border bg-[var(--m-surface)] p-2.5">
                 <Link href={`/articles/${article.id}`} style={rowGradientStyle(index)} className="tap relative grid h-[88px] w-[88px] shrink-0 place-items-center thumb-pattern rounded-xl p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   {article.imageUrl ? <Image src={article.imageUrl} alt="" fill sizes="88px" unoptimized className="object-cover rounded-xl" /> : <FileText aria-hidden="true" className="h-7 w-7 text-white/80" />}
                   {article.categories[0] && <span className="relative max-w-full truncate rounded-full bg-white/95 px-1.5 py-0.5 text-[9px] font-bold text-primary">{article.categories[0]}</span>}

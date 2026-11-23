@@ -102,7 +102,7 @@ export default async function VideoPage({ params }: Props) {
       </Card>
 
       {/* Player */}
-      <Card className="order-1 mb-4 border-border/50 max-lg:hidden max-lg:overflow-hidden max-lg:rounded-[20px] max-lg:border-[#DCE5DE] max-lg:shadow-[0_8px_22px_rgba(5,46,39,0.1)] lg:order-none">
+      <Card className="order-1 mb-4 border-border/50 max-lg:hidden max-lg:overflow-hidden max-lg:rounded-[20px] max-lg:border-[var(--m-line)] max-lg:shadow-[0_8px_22px_rgba(5,46,39,0.1)] lg:order-none">
         <CardHeader className="hidden border-b pb-3 lg:block">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-base">Kicheza Video</h2>

@@ -192,7 +192,7 @@ export function PdfReader({ fileUrl, bookId }: PdfReaderProps) {
       )}
 
       {/* Canvas */}
-      <div ref={containerRef} className="relative flex min-h-[300px] w-full justify-center overflow-auto rounded-lg border bg-muted/30 max-lg:rounded-xl max-lg:border-[#DCE5DE] max-lg:bg-[#F7F9F5]">
+      <div ref={containerRef} className="relative flex min-h-[300px] w-full justify-center overflow-auto rounded-lg border bg-muted/30 max-lg:rounded-xl max-lg:border-[var(--m-line)] max-lg:bg-[var(--m-paper)]">
         {status === "loading" && (
           <div className="flex items-center justify-center py-24 text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin mr-2" />
