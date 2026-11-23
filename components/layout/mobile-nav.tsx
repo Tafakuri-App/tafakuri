@@ -8,13 +8,15 @@ import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { BookOpen, Clock, FileText, Headphones, Library, LogIn, LogOut, Menu, Moon, Scroll, Search, ShieldCheck, Sparkles, Sun, User, Video } from "lucide-react"
+import { BookOpen, ChevronDown, Clock, FileText, Headphones, Library, LogIn, LogOut, Menu, Moon, Scroll, Search, ShieldCheck, Sparkles, Sun, User, Video, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useNextPrayer } from "@/hooks/use-next-prayer"
 import { useUser } from "@/hooks/use-user"
 import { createClient } from "@/lib/supabase/client"
 import { signOut } from "@/app/auth/actions"
+import { markThemeManual } from "@/components/auto-theme"
 import { ZERO_PRAYER_OFFSETS, type PrayerOffsets } from "@/lib/utils/prayer-times"
+import { PrayerTimesList, formatPrayerTime } from "@/components/layout/prayer-times-panel"
 
 const contentSections = [
   {
@@ -64,6 +66,7 @@ export function MobileNav({
   const { resolvedTheme, setTheme } = useTheme()
   const { user, loading: userLoading } = useUser()
   const [mounted, setMounted] = useState(false)
+  const [prayerOpen, setPrayerOpen] = useState(false)
   const [adminUserId, setAdminUserId] = useState<string | null>(null)
   const [adminAccess, setAdminAccess] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -119,21 +122,36 @@ export function MobileNav({
 
         {nextPrayer && (
           <div className="mt-4 rounded-lg border border-primary/20 bg-primary/5 p-3">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Clock className="h-3.5 w-3.5" />
-              <span>Sala Inayofuata</span>
-            </div>
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="font-semibold">{nextPrayer.label}</span>
-              <span className="text-sm text-muted-foreground">
-                {nextPrayer.time.toLocaleTimeString("sw-TZ", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  timeZone: "Africa/Dar_es_Salaam",
-                })}
+            <button
+              type="button"
+              onClick={() => setPrayerOpen((v) => !v)}
+              aria-expanded={prayerOpen}
+              aria-label={prayerOpen ? "Funga orodha ya sala" : "Onyesha sala zote za leo"}
+              className="w-full text-left"
+            >
+              <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span className="flex items-center gap-2">
+                  <Clock className="h-3.5 w-3.5" />
+                  Sala Inayofuata
+                </span>
+                {prayerOpen ? (
+                  <X className="h-3.5 w-3.5" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5" />
+                )}
               </span>
-            </div>
-            <p className="text-xs text-primary mt-0.5">Baada ya {nextPrayer.countdown}</p>
+              <span className="mt-1 flex items-baseline justify-between">
+                <span className="font-semibold">{nextPrayer.label}</span>
+                <span className="text-sm text-muted-foreground">{formatPrayerTime(nextPrayer.time)}</span>
+              </span>
+              <span className="mt-0.5 block text-xs text-primary">Baada ya {nextPrayer.countdown}</span>
+            </button>
+            {prayerOpen && (
+              <div className="mt-2 border-t border-primary/20 pt-2">
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Sala za Leo</p>
+                <PrayerTimesList offsets={prayerOffsets} tone="light" />
+              </div>
+            )}
           </div>
         )}
 
@@ -204,7 +222,10 @@ export function MobileNav({
         <Button
           variant="ghost"
           className="w-full justify-start gap-3 mt-2"
-          onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+          onClick={() => {
+            setTheme(resolvedTheme === "dark" ? "light" : "dark")
+            markThemeManual()
+          }}
         >
           {mounted && resolvedTheme === "dark" ? (
             <Sun className="h-5 w-5 text-amber-400" />

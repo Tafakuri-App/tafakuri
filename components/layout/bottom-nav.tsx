@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { BookOpen, HandHeart, Home, MoreHorizontal, Scroll } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { ZERO_PRAYER_OFFSETS, type PrayerOffsets } from "@/lib/utils/prayer-times"
 import { MobileNav } from "./mobile-nav"
 
 // Mockup palette (Tafakuri UI Pack): Usiku bar, Dhahabu gold, Usiku icon
@@ -78,7 +79,7 @@ function QuranTabBody({ active }: { active: boolean }) {
   )
 }
 
-export function BottomNav() {
+export function BottomNav({ prayerOffsets = ZERO_PRAYER_OFFSETS }: { prayerOffsets?: PrayerOffsets }) {
   const pathname = usePathname()
   const [moreOpen, setMoreOpen] = useState(false)
 
@@ -93,7 +94,7 @@ export function BottomNav() {
   return (
     <>
       {/* Reuses the full categorized drawer for the non-primary destinations. */}
-      <MobileNav open={moreOpen} onOpenChange={setMoreOpen} hideTrigger />
+      <MobileNav open={moreOpen} onOpenChange={setMoreOpen} hideTrigger prayerOffsets={prayerOffsets} />
 
       {/* Floating night-green bar — mockup: left/right 12px, bottom 14px,
           66px tall, radius 26, gold border, deep shadow. */}

@@ -85,7 +85,7 @@ export default async function RootLayout({
           <main className="min-h-[calc(100dvh-4rem)]">{children}</main>
           <Footer />
           <Toaster />
-          <BottomNav />
+          <BottomNav prayerOffsets={prayerOffsets} />
           <Analytics />
           <ServiceWorkerRegister />
           <ContentPrecache />

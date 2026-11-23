@@ -17,7 +17,9 @@ import { cn } from "@/lib/utils"
 import { useNextPrayer } from "@/hooks/use-next-prayer"
 import { useUser } from "@/hooks/use-user"
 import { signOut } from "@/app/auth/actions"
+import { markThemeManual } from "@/components/auto-theme"
 import { ZERO_PRAYER_OFFSETS, type PrayerOffsets } from "@/lib/utils/prayer-times"
+import { PrayerTimesDropdown } from "@/components/layout/prayer-times-panel"
 
 const navItems = [
   { href: "/", label: "Nyumbani", icon: Home },
@@ -42,6 +44,10 @@ export function Header({ prayerOffsets = ZERO_PRAYER_OFFSETS }: { prayerOffsets?
   const { user, loading: userLoading } = useUser()
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
+  // Dropdown state is keyed to the pathname: navigating away closes it
+  // without needing an effect (render-time derivation).
+  const [prayerOpenPath, setPrayerOpenPath] = useState<string | null>(null)
+  const prayerOpen = prayerOpenPath === pathname
   const showLogin = mounted && !userLoading && !user
   const showLogout = mounted && !userLoading && !!user
   const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/")
@@ -65,22 +71,37 @@ export function Header({ prayerOffsets = ZERO_PRAYER_OFFSETS }: { prayerOffsets?
             <span className="block truncate text-[11px] text-[#A9C9BF]">Maarifa ya Kiislamu kwa Kiswahili</span>
           </div>
           {nextPrayer && (
-            <div
-              className="flex shrink-0 items-center gap-1.5 rounded-[14px] border border-[#C8A04A]/45 bg-white/[0.08] px-2.5 py-1 pl-2"
-              aria-label={`Sala inayofuata: ${nextPrayer.label}`}
-            >
-              <Clock className="h-5 w-5 text-[#C8A04A]" strokeWidth={2} />
-              <span className="leading-[1.2]">
-                <small className="block text-[10px] text-[#A9C9BF]">{nextPrayer.label}</small>
-                <b className="font-fraunces block text-[15px] font-bold text-[#F3E7C6]">
-                  {nextPrayer.time.toLocaleTimeString("sw-TZ", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    hour12: false,
-                    timeZone: "Africa/Dar_es_Salaam",
-                  })}
-                </b>
-              </span>
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setPrayerOpenPath(prayerOpen ? null : pathname)}
+                aria-expanded={prayerOpen}
+                aria-haspopup="dialog"
+                aria-label={`Sala inayofuata: ${nextPrayer.label}. Bonyeza kuona sala zote za leo`}
+                className="flex items-center gap-1.5 rounded-[14px] border border-[#C8A04A]/45 bg-white/[0.08] px-2.5 py-1 pl-2"
+              >
+                <Clock className="h-5 w-5 text-[#C8A04A]" strokeWidth={2} />
+                <span className="leading-[1.2]">
+                  <small className="block text-[10px] text-[#A9C9BF]">{nextPrayer.label}</small>
+                  <b className="font-fraunces block text-[15px] font-bold text-[#F3E7C6]">
+                    {nextPrayer.time.toLocaleTimeString("sw-TZ", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      hour12: false,
+                      timeZone: "Africa/Dar_es_Salaam",
+                    })}
+                  </b>
+                </span>
+                <ChevronDown
+                  className={cn("h-3.5 w-3.5 text-[#C8A04A] transition-transform", prayerOpen && "rotate-180")}
+                  strokeWidth={2.5}
+                />
+              </button>
+              <PrayerTimesDropdown
+                offsets={prayerOffsets}
+                open={prayerOpen}
+                onClose={() => setPrayerOpenPath(null)}
+              />
             </div>
           )}
         </div>
@@ -169,7 +190,10 @@ export function Header({ prayerOffsets = ZERO_PRAYER_OFFSETS }: { prayerOffsets?
             variant="ghost"
             size="icon"
             title={mounted && resolvedTheme === "dark" ? "Washa mwanga" : "Zima mwanga"}
-            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+            onClick={() => {
+              setTheme(resolvedTheme === "dark" ? "light" : "dark")
+              markThemeManual()
+            }}
           >
             {mounted && resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
