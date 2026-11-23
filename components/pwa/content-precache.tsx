@@ -33,7 +33,12 @@ export function ContentPrecache() {
         // when core text content is already current.
         void import("@/lib/offline/sync").then(({ syncCoreContent }) => syncCoreContent())
 
-        const stale = localStorage.getItem(PAGE_VERSION_KEY) !== String(manifest.version)
+        // A service-worker cache-version bump (e.g. after a rebrand) deletes
+        // the pages cache even when the content manifest is unchanged, so
+        // also treat a missing pages cache as stale.
+        const cacheKeys = await caches.keys()
+        const hasPagesCache = cacheKeys.some((key) => key.startsWith("tafakuri-pages-"))
+        const stale = !hasPagesCache || localStorage.getItem(PAGE_VERSION_KEY) !== String(manifest.version)
         if (!stale) return
 
         const registration = await navigator.serviceWorker.ready

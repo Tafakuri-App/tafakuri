@@ -1,7 +1,9 @@
 // Tafakuri service worker - caches public content pages for offline use and
 // keeps large media files in a separate, persistent on-demand cache.
 
-const CACHE_VERSION = "v3"
+// v4: purge old-blue branding assets cached under v3 (favicon, apple-touch
+// and manifest icons were regenerated for the emerald rebrand).
+const CACHE_VERSION = "v4"
 const SHELL_CACHE = `tafakuri-shell-${CACHE_VERSION}`
 const PAGES_CACHE = `tafakuri-pages-${CACHE_VERSION}`
 const ASSETS_CACHE = `tafakuri-assets-${CACHE_VERSION}`
@@ -13,7 +15,6 @@ const CURRENT_CACHES = [SHELL_CACHE, PAGES_CACHE, ASSETS_CACHE, BOOKS_CACHE]
 
 const APP_SHELL_URLS = [
   "/offline",
-  "/logo.png",
   "/favicon.ico",
   "/favicon.svg",
   "/favicon-96x96.png",
