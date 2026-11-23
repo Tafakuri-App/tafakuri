@@ -50,6 +50,9 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS, com
   const isMobileViewport = useIsMobileViewport()
 
   const [slot, setSlot] = useState<"asubuhi" | "jioni">(() => initialSlot ?? getAdhkarSlot(rotationSettings))
+  // True once the user taps Asubuhi/Jioni themselves; cleared when the
+  // sunrise/sunset boundary next moves the automatic slot.
+  const manualSlotRef = useRef(false)
   const rotateMs = getAdhkarRotateSeconds(rotationSettings, slot) * 1000
   const [adhkarList, setAdhkarList] = useState<Adhkar[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -152,6 +155,22 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS, com
     }
   }, [adhkarList, rotateMs, compact, isMobileViewport, currentIndex])
 
+  // Re-check the morning/evening boundary every minute so a page left open
+  // across sunrise/sunset flips to the right slot without a reload. A manual
+  // Asubuhi/Jioni pick wins until the next boundary is actually crossed.
+  useEffect(() => {
+    let lastAuto = getAdhkarSlot(rotationSettings)
+    const id = setInterval(() => {
+      const auto = getAdhkarSlot(rotationSettings)
+      if (auto !== lastAuto) {
+        lastAuto = auto
+        manualSlotRef.current = false
+      }
+      if (!manualSlotRef.current) setSlot(auto)
+    }, 60_000)
+    return () => clearInterval(id)
+  }, [rotationSettings])
+
   const adhkar = adhkarList[currentIndex]
 
   const handlePrev = () => {
@@ -229,7 +248,7 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS, com
       <Card
         className={cn(
           "overflow-hidden border-primary/20 shadow-lg max-lg:rounded-[18px]",
-          compact && "max-lg:gold-bar max-lg:gap-3 max-lg:py-4 max-lg:border-[#DCE5DE] max-lg:shadow-[0_2px_10px_rgba(5,46,39,0.05)]",
+          compact && "max-lg:gold-bar max-lg:gap-3 max-lg:py-4 max-lg:border-[var(--m-line)] max-lg:shadow-[0_2px_10px_rgba(5,46,39,0.05)]",
         )}
         aria-busy="true"
       >
@@ -268,7 +287,7 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS, com
     <Card
       className={cn(
         "touch-pan-y overflow-hidden border-primary/20 shadow-lg max-lg:rounded-[18px]",
-        compact && "max-lg:gold-bar max-lg:gap-3 max-lg:py-4 max-lg:border-[#DCE5DE] max-lg:shadow-[0_2px_10px_rgba(5,46,39,0.05)]",
+        compact && "max-lg:gold-bar max-lg:gap-3 max-lg:py-4 max-lg:border-[var(--m-line)] max-lg:shadow-[0_2px_10px_rgba(5,46,39,0.05)]",
       )}
       ref={cardRef}
       onTouchStart={compact ? handleTouchStart : undefined}
@@ -288,7 +307,7 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS, com
               {occasionName ? `Adhkar za ${occasionName}` : `Adhkar za ${slot === "asubuhi" ? "Asubuhi" : "Jioni"}`}
             </span>
           </div>
-          <Badge variant="outline" className="text-xs flex-shrink-0 max-lg:rounded-full max-lg:border-0 max-lg:bg-[#E4F0EA] max-lg:font-bold max-lg:text-primary">
+          <Badge variant="outline" className="text-xs flex-shrink-0 max-lg:rounded-full max-lg:border-0 max-lg:bg-[var(--m-seamint)] max-lg:font-bold max-lg:text-primary">
             {currentIndex + 1} / {adhkarList.length}
           </Badge>
         </div>
@@ -298,7 +317,10 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS, com
               variant={slot === "asubuhi" ? "default" : "outline"}
               size="sm"
               className="h-7 text-xs flex-1 sm:flex-none max-lg:rounded-full max-lg:px-3.5"
-              onClick={() => setSlot("asubuhi")}
+              onClick={() => {
+                manualSlotRef.current = true
+                setSlot("asubuhi")
+              }}
             >
               <Sun className="h-3 w-3 mr-1" />
               Asubuhi
@@ -307,7 +329,10 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS, com
               variant={slot === "jioni" ? "default" : "outline"}
               size="sm"
               className="h-7 text-xs flex-1 sm:flex-none max-lg:rounded-full max-lg:px-3.5"
-              onClick={() => setSlot("jioni")}
+              onClick={() => {
+                manualSlotRef.current = true
+                setSlot("jioni")
+              }}
             >
               <Moon className="h-3 w-3 mr-1" />
               Jioni
@@ -341,17 +366,17 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS, com
         <div className="grid gap-5 lg:grid-cols-2 max-lg:gap-3">
           {/* Left: Arabic text + translation */}
           <div className="space-y-4 max-lg:space-y-2.5">
-            <div className="text-center bg-muted/30 rounded-xl p-5 border border-border/50 max-lg:border-[#DCE5DE] max-lg:bg-[#F7F9F5] max-lg:p-3.5">
+            <div className="text-center bg-muted/30 rounded-xl p-5 border border-border/50 max-lg:border-[var(--m-line)] max-lg:bg-[var(--m-paper)] max-lg:p-3.5">
               <p
                 className={cn(
-                  "arabic-text text-foreground leading-loose mb-3 text-[1.45rem] max-lg:mb-1.5 max-lg:text-[21px] max-lg:leading-[1.9] max-lg:text-[#052E27]",
+                  "arabic-text text-foreground leading-loose mb-3 text-[1.45rem] max-lg:mb-1.5 max-lg:text-[21px] max-lg:leading-[1.9] max-lg:text-[var(--m-ink)]",
                   compact && "max-lg:mb-1.5 max-lg:text-[19px] max-lg:leading-[1.9]",
                 )}
                 style={{ direction: "rtl" }}
               >
                 {adhkar.arabicText}
               </p>
-              <p className="text-sm text-muted-foreground italic max-lg:text-xs">{adhkar.transliteration}</p>
+              <p className="text-sm text-muted-foreground italic max-lg:text-xs text-left">{adhkar.transliteration}</p>
             </div>
             <p className="text-base leading-relaxed text-foreground max-lg:text-sm">
               {adhkar.swahiliTranslation}
@@ -366,7 +391,7 @@ export function AdhkarWidget({ rotationSettings = DEFAULT_ROTATION_SETTINGS, com
               <span><span className="font-medium text-foreground">Chanzo:</span> {adhkar.reference}</span>
             </div>
 
-            <div className="bg-muted border border-border rounded-lg p-3 max-lg:border-[#DCE5DE] max-lg:bg-[#F1F4EE] max-lg:p-2.5">
+            <div className="bg-muted border border-border rounded-lg p-3 max-lg:border-[var(--m-line)] max-lg:bg-[var(--m-chokaa)] max-lg:p-2.5">
               <p className="text-sm text-muted-foreground leading-relaxed max-lg:text-xs">
                 <span className="font-semibold text-primary">Faida: </span>
                 {adhkar.benefit}
