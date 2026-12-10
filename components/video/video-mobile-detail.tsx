@@ -1,13 +1,14 @@
 "use client"
 
-import { useRef, useState } from "react"
-import { Copy, Download, Expand, Loader2, Play, Share2 } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { Copy, Download, Expand, Loader2, PictureInPicture2, Play, Share2 } from "lucide-react"
 import Image from "next/image"
 import type { Video } from "@/lib/types"
 import { formatDuration } from "@/lib/utils/duration"
 import { useToast } from "@/hooks/use-toast"
 import { copyToClipboard, shareOrCopy } from "@/lib/utils/share"
 import { downloadFile } from "@/lib/utils/download"
+import { claimVideo, releaseVideo } from "@/lib/video/playback-store"
 import { VideoDescription } from "@/components/video/video-description"
 
 type FullscreenVideo = HTMLVideoElement & {
@@ -15,11 +16,25 @@ type FullscreenVideo = HTMLVideoElement & {
   webkitRequestFullscreen?: () => void
 }
 
-/** Mobile-only video detail card: featured-card style player under the header, with expand and copy-link actions. */
+/** Mobile-only video detail card: featured-card style player under the header, with expand, PiP and copy-link actions. */
 export function VideoMobileDetail({ video }: { video: Video }) {
   const { toast } = useToast()
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
   const [downloading, setDownloading] = useState(false)
+
+  // Adopt the shared persistent <video> so playback (and PiP) survives
+  // navigating away from this page; release parks it on <body> instead.
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container || !video.fileUrl) return
+    const player = claimVideo(container, { id: video.id, fileUrl: video.fileUrl, poster: video.coverUrl }, "aspect-video h-full w-full")
+    videoRef.current = player
+    return () => {
+      videoRef.current = null
+      releaseVideo(container)
+    }
+  }, [video])
 
   const toggleFullscreen = () => {
     const player = videoRef.current as FullscreenVideo | null
@@ -36,6 +51,21 @@ export function VideoMobileDetail({ video }: { video: Video }) {
       player.webkitRequestFullscreen()
     } else {
       toast({ title: "Kivinjari hakitumii upanuzi wa skrini" })
+    }
+  }
+
+  const togglePip = async () => {
+    const player = videoRef.current
+    if (!player) return
+    if (typeof document === "undefined" || !document.pictureInPictureEnabled || typeof player.requestPictureInPicture !== "function") {
+      toast({ title: "Picture-in-Picture haikungii", description: "Kivinjari hiki hakiungi mkono kioo kidogo." })
+      return
+    }
+    try {
+      if (document.pictureInPictureElement === player) await document.exitPictureInPicture()
+      else await player.requestPictureInPicture()
+    } catch {
+      toast({ title: "Picture-in-Picture haikungii", description: "Kivinjari hiki hakiungi mkono kioo kidogo." })
     }
   }
 
@@ -69,25 +99,25 @@ export function VideoMobileDetail({ video }: { video: Video }) {
     <section className="relative z-10 mx-4 -mt-[56px] overflow-hidden rounded-[20px] border border-border bg-[var(--m-surface)] shadow-[0_14px_30px_rgba(5,46,39,0.16)]">
       {video.fileUrl ? (
         <div className="relative bg-black">
-          <video
-            ref={videoRef}
-            src={video.fileUrl}
-            poster={video.coverUrl}
-            controls
-            playsInline
-            preload="metadata"
-            className="aspect-video h-full w-full"
-          >
-            Kivinjari chako hakitumii uchezaji wa video.
-          </video>
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            aria-label="Panua video skrini nzima"
-            className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-[#052E27]/80 text-white outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <Expand className="h-4 w-4" />
-          </button>
+          <div ref={containerRef} className="aspect-video w-full" />
+          <div className="absolute right-2 top-2 flex gap-2">
+            <button
+              type="button"
+              onClick={() => void togglePip()}
+              aria-label="Weka video kwenye kioo kidogo (PiP)"
+              className="grid h-9 w-9 place-items-center rounded-full bg-[#052E27]/80 text-white outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <PictureInPicture2 className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label="Panua video skrini nzima"
+              className="grid h-9 w-9 place-items-center rounded-full bg-[#052E27]/80 text-white outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Expand className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       ) : (
             <div className="relative grid aspect-video place-items-center overflow-hidden thumb-pattern text-white">

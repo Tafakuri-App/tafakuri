@@ -111,7 +111,7 @@ export default async function VideoPage({ params }: Props) {
         </CardHeader>
         <CardContent className="p-4 md:p-6 max-lg:p-0">
           {video.fileUrl ? (
-            <VideoPlayer fileUrl={video.fileUrl} />
+            <VideoPlayer video={video} />
           ) : (
             <div className="py-16 text-center text-muted-foreground max-lg:rounded-[18px] max-lg:bg-gradient-to-br max-lg:from-[#0B5D4B] max-lg:to-[#052E27] max-lg:text-white">
               <VideoIcon className="mx-auto mb-3 h-10 w-10 opacity-30 max-lg:opacity-70" />
