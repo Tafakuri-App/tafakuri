@@ -15,7 +15,7 @@ interface VideoMobileBrowserProps {
 
 export function VideoMobileBrowser({ videos, channels }: VideoMobileBrowserProps) {
   const [search, setSearch] = useState("")
-  const [tab, setTab] = useState("videos")
+  const [tab, setTab] = useState("youtube")
 
   // Mockup ".vf" hero card: overlaps the header, follows the search (category
   // chips below only filter the list inside the grid).
@@ -29,7 +29,9 @@ export function VideoMobileBrowser({ videos, channels }: VideoMobileBrowserProps
     )
   }, [videos, search])
 
-  const showFeatured = tab === "videos" && !!featured
+  // The hero is the page's featured card, not tab content — keep it on
+  // first load even though the YouTube tab is now the default.
+  const showFeatured = !!featured
 
   return (
     <div className="lg:hidden">
