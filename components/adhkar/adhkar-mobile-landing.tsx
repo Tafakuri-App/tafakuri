@@ -55,9 +55,48 @@ function AdhkarFeature({ evening, completed, total }: { evening: boolean; comple
   )
 }
 
+interface TasbihDhikr {
+  id: string
+  arabic: string
+  transliteration: string
+  meaning: string
+}
+
+// Tap-circle dhikr presets — each keeps its own saved count/target so
+// switching and coming back resumes where the user left off.
+const TASBIH_DHKR: TasbihDhikr[] = [
+  { id: "subhanallah", arabic: "سُبْحَانَ اللَّهِ", transliteration: "SubhanAllah", meaning: "Ametakasika Allah" },
+  { id: "alhamdulillah", arabic: "الْحَمْدُ لِلَّهِ", transliteration: "Alhamdulillah", meaning: "Sifa zote ni za Allah" },
+  { id: "allahuakbar", arabic: "اللَّهُ أَكْبَرُ", transliteration: "Allahu Akbar", meaning: "Allah ni Mkuu kuliko vyote" },
+  { id: "lailaha", arabic: "لَا إِلَٰهَ إِلَّا اللَّهِ", transliteration: "La ilaha illallah", meaning: "Hakuuna mungu ila Allah pekee" },
+  { id: "astaghfirullah", arabic: "أَسْتَغْفِرُ اللَّهَ", transliteration: "Astaghfirullah", meaning: "Naomba msamaha kwa Allah" },
+]
+
+// "Baada ya Sala" sequence: the classical post-prayer dhikr 33 + 33 + 34,
+// auto-advancing through the steps as each target is reached.
+const SALA_STEPS = [
+  { dhikrId: "subhanallah", target: 33 },
+  { dhikrId: "alhamdulillah", target: 33 },
+  { dhikrId: "allahuakbar", target: 34 },
+] as const
+
+const TASBIH_STORAGE_KEY = "tafakuri-tasbih-state-v2"
+const LEGACY_TASBIH_STORAGE_KEY = "tafakuri-tasbih-state"
+
+interface StoredTasbih {
+  mode: "single" | "sala"
+  dhikrId: string
+  step: number
+  counts: Record<string, number>
+  targets: Record<string, number>
+}
+
 export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileLandingProps) {
-  const [count, setCount] = useState(0)
-  const [target, setTarget] = useState(33)
+  const [mode, setMode] = useState<"single" | "sala">("single")
+  const [dhikrId, setDhikrId] = useState("subhanallah")
+  const [salaStep, setSalaStep] = useState(0)
+  const [counts, setCounts] = useState<Record<string, number>>({})
+  const [targets, setTargets] = useState<Record<string, number>>({})
   const [celebrationOpen, setCelebrationOpen] = useState(false)
   const [progress, setProgress] = useState<Record<string, number>>({})
   const [tasbihReady, setTasbihReady] = useState(false)
@@ -67,6 +106,11 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
   const morningCompleted = completedItems(morningItems)
   const eveningCompleted = completedItems(eveningItems)
   const other = categories.filter((category) => !["Asubuhi", "Jioni"].includes(category.name))
+
+  const activeSession = mode === "sala" ? `sala-${salaStep}` : dhikrId
+  const activeDhikr = TASBIH_DHKR.find((d) => d.id === (mode === "sala" ? SALA_STEPS[salaStep].dhikrId : dhikrId)) ?? TASBIH_DHKR[0]
+  const activeTarget = mode === "sala" ? SALA_STEPS[salaStep].target : (targets[dhikrId] ?? 33)
+  const activeCount = Math.min(activeTarget, counts[activeSession] ?? 0)
 
   useEffect(() => {
     const refresh = () => setProgress(readAdhkarProgress())
@@ -84,15 +128,38 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
 
   useEffect(() => {
     try {
-      const stored = JSON.parse(window.localStorage.getItem("tafakuri-tasbih-state") ?? "null") as { count?: unknown; target?: unknown } | null
-      const restoredTarget = typeof stored?.target === "number" && Number.isInteger(stored.target) && stored.target >= 1 && stored.target <= 10000
-        ? stored.target
-        : 33
-      const restoredCount = typeof stored?.count === "number" && Number.isFinite(stored.count) ? stored.count : 0
-      setTarget(restoredTarget)
-      setCount(Math.min(restoredTarget, Math.max(0, Math.floor(restoredCount))))
+      const raw = window.localStorage.getItem(TASBIH_STORAGE_KEY)
+      if (raw) {
+        const stored = JSON.parse(raw) as Partial<StoredTasbih>
+        const validCounts: Record<string, number> = {}
+        for (const [key, value] of Object.entries(stored.counts ?? {})) {
+          if (typeof value === "number" && Number.isFinite(value) && value >= 0) validCounts[key] = Math.floor(value)
+        }
+        const validTargets: Record<string, number> = {}
+        for (const [key, value] of Object.entries(stored.targets ?? {})) {
+          if (typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 10000) validTargets[key] = value
+        }
+        setCounts(validCounts)
+        setTargets(validTargets)
+        if (stored.mode === "sala") setMode("sala")
+        if (typeof stored.dhikrId === "string" && TASBIH_DHKR.some((d) => d.id === stored.dhikrId)) setDhikrId(stored.dhikrId)
+        if (typeof stored.step === "number" && stored.step >= 0 && stored.step < SALA_STEPS.length) setSalaStep(stored.step)
+      } else {
+        // Migrate the legacy single-dhikr state into the per-dhikr shape.
+        const legacyRaw = window.localStorage.getItem(LEGACY_TASBIH_STORAGE_KEY)
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw) as { count?: unknown; target?: unknown }
+          if (typeof legacy.count === "number" && Number.isFinite(legacy.count)) {
+            setCounts({ subhanallah: Math.max(0, Math.floor(legacy.count)) })
+          }
+          if (typeof legacy.target === "number" && Number.isInteger(legacy.target) && legacy.target >= 1 && legacy.target <= 10000) {
+            setTargets({ subhanallah: legacy.target })
+          }
+          window.localStorage.removeItem(LEGACY_TASBIH_STORAGE_KEY)
+        }
+      }
     } catch {
-      // Keep the default 0/33 when browser storage is unavailable.
+      // Keep the defaults when browser storage is unavailable.
     } finally {
       setTasbihReady(true)
     }
@@ -101,22 +168,57 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
   useEffect(() => {
     if (!tasbihReady) return
     try {
-      window.localStorage.setItem("tafakuri-tasbih-state", JSON.stringify({ count, target }))
+      window.localStorage.setItem(TASBIH_STORAGE_KEY, JSON.stringify({ mode, dhikrId, step: salaStep, counts, targets } satisfies StoredTasbih))
     } catch {
       // Tasbih remains usable even when browser storage is unavailable.
     }
-  }, [count, target, tasbihReady])
+  }, [mode, dhikrId, salaStep, counts, targets, tasbihReady])
 
   const handleTasbihTap = () => {
-    if (count >= target) return
-    const next = count + 1
-    setCount(next)
-    if (next === target) setCelebrationOpen(true)
+    if (!tasbihReady || activeCount >= activeTarget) return
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(8)
+    const next = activeCount + 1
+    if (mode === "sala" && next === activeTarget && salaStep < SALA_STEPS.length - 1) {
+      // Completed this step: advance with a fresh counter for the next one.
+      setCounts((prev) => ({ ...prev, [activeSession]: next, [`sala-${salaStep + 1}`]: 0 }))
+      setSalaStep(salaStep + 1)
+      return
+    }
+    setCounts((prev) => ({ ...prev, [activeSession]: next }))
+    if (next === activeTarget) setCelebrationOpen(true)
+  }
+
+  const handleDhikrChange = (id: string) => {
+    setMode("single")
+    setDhikrId(id)
+    setCelebrationOpen(false)
+  }
+
+  const handleSalaMode = () => {
+    // Re-tapping the already-active chip must not wipe a sequence in
+    // progress — only entering sala mode (or re-entering after another
+    // mode) restarts it.
+    if (mode === "sala") return
+    setMode("sala")
+    setSalaStep(0)
+    // The step counter rewinds to 0, so the saved per-step counts must rewind
+    // with it — otherwise a previously finished step 0 (33/33) would block taps.
+    setCounts((prev) => {
+      const next = { ...prev }
+      for (let i = 0; i < SALA_STEPS.length; i++) next[`sala-${i}`] = 0
+      return next
+    })
+    setCelebrationOpen(false)
   }
 
   const handleTargetChange = (value: number) => {
-    setTarget(value)
-    setCount(0)
+    setTargets((prev) => ({ ...prev, [dhikrId]: value }))
+    setCounts((prev) => ({ ...prev, [dhikrId]: 0 }))
+    setCelebrationOpen(false)
+  }
+
+  const handleReset = () => {
+    setCounts((prev) => ({ ...prev, [activeSession]: 0 }))
     setCelebrationOpen(false)
   }
 
@@ -147,33 +249,70 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
       <section className="mt-6">
         <h2 className="font-fraunces text-[21px] font-bold">Tasbih</h2>
         <div className="mt-3 rounded-[24px] border border-border bg-[var(--m-surface)] p-5">
-          <p className="arabic-text text-center text-[34px] leading-[1.7] text-[var(--m-ink)]" dir="rtl">سُبْحَانَ اللَّهِ</p>
-          <p className="text-center text-sm text-muted-foreground">Ametakasika Allah</p>
+          <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Chagua dhikri">
+            <button
+              type="button"
+              onClick={handleSalaMode}
+              aria-pressed={mode === "sala"}
+              className={`min-h-10 shrink-0 rounded-full px-3.5 py-2 text-xs font-bold outline-none transition focus-visible:ring-2 focus-visible:ring-primary ${mode === "sala" ? "bg-[#C8A04A] text-[#052E27] shadow-sm" : "bg-[var(--m-greygreen)] text-[var(--m-ink-soft)]"}`}
+            >
+              Baada ya Sala
+            </button>
+            {TASBIH_DHKR.map((dhikr) => (
+              <button
+                key={dhikr.id}
+                type="button"
+                onClick={() => handleDhikrChange(dhikr.id)}
+                aria-pressed={mode === "single" && dhikrId === dhikr.id}
+                className={`min-h-10 shrink-0 rounded-full px-3.5 py-2 text-xs font-bold outline-none transition focus-visible:ring-2 focus-visible:ring-primary ${mode === "single" && dhikrId === dhikr.id ? "bg-[#C8A04A] text-[#052E27] shadow-sm" : "bg-[var(--m-greygreen)] text-[var(--m-ink-soft)]"}`}
+              >
+                {dhikr.transliteration}
+              </button>
+            ))}
+          </div>
+          <p className="arabic-text text-center text-[34px] leading-[1.7] text-[var(--m-ink)]" dir="rtl">{activeDhikr.arabic}</p>
+          <p className="text-center text-sm text-muted-foreground">{activeDhikr.meaning}</p>
+          {mode === "sala" && (
+            <p className="mt-2 flex items-center justify-center gap-2 text-center text-xs font-semibold text-primary">
+              <span className="inline-flex gap-1" aria-hidden="true">
+                {SALA_STEPS.map((step, index) => (
+                  <span key={step.dhikrId} className={`h-1.5 w-1.5 rounded-full ${index < salaStep ? "bg-[#C8A04A]" : index === salaStep ? "bg-[#C8A04A]/55" : "bg-border"}`} />
+                ))}
+              </span>
+              Hatua {salaStep + 1} kati ya {SALA_STEPS.length} · {activeDhikr.transliteration} {activeTarget}
+            </p>
+          )}
           <button
             type="button"
             onClick={handleTasbihTap}
-            aria-label={`Tasbih: ${count} kati ya ${target}. Gusa duara kuongeza hesabu`}
+            aria-label={`Tasbih ${activeDhikr.transliteration}: ${activeCount} kati ya ${activeTarget}. Gusa duara kuongeza hesabu`}
             aria-live="polite"
-            disabled={!tasbihReady || count >= target}
+            disabled={!tasbihReady || activeCount >= activeTarget}
             className="mx-auto my-4 grid h-[156px] w-[156px] select-none place-items-center rounded-full p-[8px] shadow-[0_0_0_3px_rgba(255,255,255,1),0_0_0_5px_rgba(200,160,74,0.6),0_16px_32px_rgba(5,46,39,0.3)] transition-transform duration-150 ease-out touch-manipulation hover:scale-[1.02] active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 disabled:opacity-90"
-            style={{ background: `conic-gradient(#C8A04A ${Math.min(100, (count / target) * 100)}%, var(--m-greygreen) 0)` }}
+            style={{ background: `conic-gradient(#C8A04A ${Math.min(100, (activeCount / activeTarget) * 100)}%, var(--m-greygreen) 0)` }}
           >
-            <span className={`grid h-full w-full place-items-center rounded-full bg-[var(--m-surface)] font-fraunces font-bold leading-none text-primary shadow-[inset_0_2px_10px_rgba(5,46,39,0.12)] ${target >= 100 ? "text-[28px]" : "text-[36px]"}`}>{count}/{target}</span>
+            <span className={`grid h-full w-full place-items-center rounded-full bg-[var(--m-surface)] font-fraunces font-bold leading-none text-primary shadow-[inset_0_2px_10px_rgba(5,46,39,0.12)] ${activeTarget >= 100 ? "text-[28px]" : "text-[36px]"}`}>{activeCount}/{activeTarget}</span>
           </button>
           <p className="mx-auto inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--m-chokaa)] px-3 py-2 text-center text-xs font-semibold text-primary">
             <Pointer aria-hidden="true" className="h-3.5 w-3.5" />
-            Gusa duara kuhesabu · lengo {target}
+            Gusa duara kuhesabu · lengo {activeTarget}
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-dashed border-border pt-3">
-            <Button type="button" variant="secondary" onClick={() => setCount(0)} className="min-h-11 rounded-full px-4">
+            <Button type="button" variant="secondary" onClick={handleReset} className="min-h-11 rounded-full px-4">
               <RotateCcw className="mr-1.5 h-4 w-4" /> Anza upya
             </Button>
-            <label className="flex min-h-11 items-center gap-2 rounded-full bg-[var(--m-chokaa)] px-3 text-xs font-semibold text-primary">
-              Lengo
-              <select aria-label="Chagua lengo la tasbih" value={target} onChange={(event) => handleTargetChange(Number(event.target.value))} className="min-h-9 rounded-full border-0 bg-[var(--m-surface)] px-2 text-xs font-bold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                {[33, 100, 1000].map((value) => <option key={value} value={value}>{value}</option>)}
-              </select>
-            </label>
+            {mode === "sala" ? (
+              <span className="flex min-h-11 items-center rounded-full bg-[var(--m-chokaa)] px-3 text-xs font-semibold text-primary">
+                Lengo {activeTarget} · limepangwa
+              </span>
+            ) : (
+              <label className="flex min-h-11 items-center gap-2 rounded-full bg-[var(--m-chokaa)] px-3 text-xs font-semibold text-primary">
+                Lengo
+                <select aria-label="Chagua lengo la tasbih" value={activeTarget} onChange={(event) => handleTargetChange(Number(event.target.value))} className="min-h-9 rounded-full border-0 bg-[var(--m-surface)] px-2 text-xs font-bold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  {[33, 100, 1000].map((value) => <option key={value} value={value}>{value}</option>)}
+                </select>
+              </label>
+            )}
           </div>
         </div>
       </section>
@@ -184,9 +323,13 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
             <Sparkles className="h-7 w-7" />
           </div>
           <div className="text-center">
-            <DialogTitle className="font-fraunces text-2xl text-[var(--m-wino)]">Alhamdulillah! Hongera!</DialogTitle>
+            <DialogTitle className="font-fraunces text-2xl text-[var(--m-wino)]">
+              {mode === "sala" ? "Alhamdulillah! Tasbih ya Baada ya Sala Umekamilika" : "Alhamdulillah! Hongera!"}
+            </DialogTitle>
             <DialogDescription className="mt-3 text-sm leading-relaxed text-[var(--m-ink-soft)]">
-              Umefikisha lengo lako la tasbih la {target}. Mwenyezi Mungu akubali dhikri yako, akupe utulivu moyoni na akuongezee kheri. Aamiin.
+              {mode === "sala"
+                ? "Umekamilisha 33 + 33 + 34. Mwenyezi Mungu akubali dhikri yako, akupe utulivu moyoni na akuongezee kheri. Aamiin."
+                : `Umefikisha lengo lako la tasbih la ${activeTarget}. Mwenyezi Mungu akubali dhikri yako, akupe utulivu moyoni na akuongezee kheri. Aamiin.`}
             </DialogDescription>
           </div>
           <Button type="button" onClick={() => setCelebrationOpen(false)} className="min-h-11 w-full rounded-full">Aamiin</Button>
