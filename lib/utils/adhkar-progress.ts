@@ -1,34 +1,98 @@
 "use client"
 
-export const ADHKAR_PROGRESS_STORAGE_KEY = "tafakuri-adhkar-progress"
+import { DEFAULT_ROTATION_SETTINGS, getAdhkarPeriodKey, type RotationSettings } from "@/lib/utils/rotation"
+
+// v2: counts are scoped to a period key (EAT date + morning/evening slot)
+// so every morning and every evening starts from zero. The legacy
+// un-scoped key is removed on first read.
+export const ADHKAR_PROGRESS_STORAGE_KEY = "tafakuri-adhkar-progress-v2"
+export const LEGACY_ADHKAR_PROGRESS_STORAGE_KEY = "tafakuri-adhkar-progress"
 export const ADHKAR_PROGRESS_EVENT = "tafakuri:adhkar-progress"
 
 export type AdhkarProgress = Record<string, number>
-let memoryProgress: AdhkarProgress = {}
-let memoryFallbackActive = false
 
-export function readAdhkarProgress(): AdhkarProgress {
-  if (typeof window === "undefined") return {}
-  if (memoryFallbackActive) return { ...memoryProgress }
+interface StoredProgress {
+  key: string
+  counts: AdhkarProgress
+}
+
+// Slot boundaries are admin-configurable; the root layout pushes the
+// server-loaded settings here so progress resets line up with the slots
+// the UI shows. Defaults apply until then (and for the very first read).
+let activeSettings: RotationSettings = DEFAULT_ROTATION_SETTINGS
+let memoryProgress: AdhkarProgress = {}
+let memoryKey: string | null = null
+let memoryFallbackActive = false
+let legacyCleanedUp = false
+
+export function setAdhkarProgressSettings(settings: RotationSettings) {
+  activeSettings = settings
+}
+
+function sanitizeCounts(value: unknown): AdhkarProgress {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {}
+  return Object.fromEntries(
+    Object.entries(value).filter((entry): entry is [string, number] =>
+      typeof entry[1] === "number" && Number.isFinite(entry[1]) && entry[1] >= 0,
+    ),
+  )
+}
+
+function readStoredCounts(periodKey: string): AdhkarProgress | null {
   try {
-    const value: unknown = JSON.parse(window.localStorage.getItem(ADHKAR_PROGRESS_STORAGE_KEY) ?? "{}")
+    const raw = window.localStorage.getItem(ADHKAR_PROGRESS_STORAGE_KEY)
+    if (!raw) return {}
+    const value: unknown = JSON.parse(raw)
     if (!value || typeof value !== "object" || Array.isArray(value)) return {}
-    memoryProgress = Object.fromEntries(
-      Object.entries(value).filter((entry): entry is [string, number] =>
-        typeof entry[1] === "number" && Number.isFinite(entry[1]) && entry[1] >= 0,
-      ),
-    )
-    return { ...memoryProgress }
+    const stored = value as Partial<StoredProgress>
+    // Different period (new morning/evening) → start from zero.
+    if (stored.key !== periodKey) return {}
+    return sanitizeCounts(stored.counts)
   } catch {
-    return { ...memoryProgress }
+    return null
   }
 }
 
+export function readAdhkarProgress(): AdhkarProgress {
+  if (typeof window === "undefined") return {}
+  const periodKey = getAdhkarPeriodKey(activeSettings)
+
+  if (!legacyCleanedUp) {
+    legacyCleanedUp = true
+    try {
+      // Drop the pre-slot-reset format so stale lifetime counts can't resurface.
+      window.localStorage.removeItem(LEGACY_ADHKAR_PROGRESS_STORAGE_KEY)
+    } catch {
+      // Storage unavailable — the memory copy keeps this tab usable.
+    }
+  }
+
+  if (memoryFallbackActive) {
+    if (memoryKey !== periodKey) {
+      memoryProgress = {}
+      memoryKey = periodKey
+    }
+    return { ...memoryProgress }
+  }
+
+  const stored = readStoredCounts(periodKey)
+  if (stored === null) {
+    // Corrupt payload: keep this period's in-memory copy if we have one.
+    return memoryKey === periodKey ? { ...memoryProgress } : {}
+  }
+  memoryProgress = stored
+  memoryKey = periodKey
+  return { ...stored }
+}
+
 function persistCount(id: string, count: number) {
+  const periodKey = getAdhkarPeriodKey(activeSettings)
   const next = { ...readAdhkarProgress(), [id]: Math.max(0, Math.floor(count)) }
+  const payload: StoredProgress = { key: periodKey, counts: next }
   memoryProgress = next
+  memoryKey = periodKey
   try {
-    window.localStorage.setItem(ADHKAR_PROGRESS_STORAGE_KEY, JSON.stringify(next))
+    window.localStorage.setItem(ADHKAR_PROGRESS_STORAGE_KEY, JSON.stringify(payload))
     memoryFallbackActive = false
   } catch {
     // The in-memory copy keeps this tab usable when storage is unavailable.

@@ -109,6 +109,24 @@ export function getAdhkarSlot(settings: RotationSettings, now: Date = new Date()
   return nowMin >= jioni && nowMin < asubuhi ? "jioni" : "asubuhi"
 }
 
+/**
+ * Stable key for the current Adhkar progress period: the EAT date on which
+ * the active slot began + the slot itself. Progress is cleared whenever this
+ * key changes, so counts restart every morning and every evening (and never
+ * survive a day change inside the same slot, e.g. two mornings in a row).
+ */
+export function getAdhkarPeriodKey(settings: RotationSettings, now: Date = new Date()): string {
+  const slot = getAdhkarSlot(settings, now)
+  const nowMin = nowMinutesEAT(now)
+  const slotStart = timeToMinutes(slot === "asubuhi" ? settings.adhkarAsubuhiStart : settings.adhkarJioniStart)
+  const eat = new Date(now.getTime() + TIMEZONE_OFFSET_MS)
+  // A slot whose start time is later than "now" began on the previous EAT
+  // day (the evening slot wraps past midnight) — anchor it to yesterday so
+  // late-night reading isn't wiped at 00:00.
+  const day = nowMin < slotStart ? new Date(eat.getTime() - 86_400_000) : eat
+  return `${day.toISOString().slice(0, 10)}_${slot}`
+}
+
 /** Returns the configured rotation duration (seconds) for the given Adhkar slot. */
 export function getAdhkarRotateSeconds(settings: RotationSettings, slot: "asubuhi" | "jioni"): number {
   return slot === "asubuhi" ? settings.adhkarAsubuhiRotateSeconds : settings.adhkarJioniRotateSeconds
