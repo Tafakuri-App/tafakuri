@@ -170,19 +170,6 @@ export function SautiMobilePlayer({ audios }: { audios: Audio[] }) {
           {tracks.length === 0 && <p className="rounded-2xl border border-border bg-[var(--m-surface)] px-4 py-8 text-center text-sm text-muted-foreground">Hakuna sauti katika kundi hili bado.</p>}
         </div>
       </section>
-
-      {playing && playingTrack && (
-        <div className="fixed inset-x-3 z-40 flex items-center gap-3 rounded-[18px] border border-[#C8A04A]/35 bg-[#052E27] p-2.5 text-white shadow-[0_10px_24px_rgba(5,46,39,0.35)]" style={{ bottom: "calc(92px + env(safe-area-inset-bottom, 0px))" }}>
-          <button type="button" onClick={() => void playback.togglePlay(playingTrack)} aria-label="Sitisha sauti" className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full bg-[#C8A04A] text-[#052E27]">
-            <Pause className="h-4 w-4 fill-current" />
-          </button>
-          <Link href={`/sauti/${playingTrack.id}`} className="min-w-0 flex-1">
-            <span className="block line-clamp-1 text-[13px] font-bold">{playingTrack.title}</span>
-            <span className="block text-[11px] text-[#A9C9BF]">Inacheza · {formatDuration(Math.floor(currentTime))} / {durationLabel(storeDuration || playingTrack.durationSeconds)}</span>
-            <span className="mt-1 block h-[3px] rounded-full bg-white/20"><span className="block h-full rounded-full bg-[#C8A04A]" style={{ width: `${Math.round((storeDuration || playingTrack.durationSeconds ? currentTime / (storeDuration || playingTrack.durationSeconds!) : 0) * 100)}%` }} /></span>
-          </Link>
-        </div>
-      )}
     </div>
   )
 }

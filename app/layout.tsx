@@ -16,6 +16,7 @@ import { TouchActivation } from "@/components/layout/touch-activation"
 import { OfflineNavigationGuard } from "@/components/pwa/offline-navigation-guard"
 import { AutoTheme } from "@/components/auto-theme"
 import { AdhkarProgressSettings } from "@/components/adhkar/adhkar-progress-settings"
+import { GlobalAudioCard } from "@/components/sauti/global-audio-card"
 import { createClient } from "@/lib/supabase/server"
 import { mapRotationSettings } from "@/lib/mappers"
 import { DEFAULT_ROTATION_SETTINGS, getPrayerOffsets } from "@/lib/utils/rotation"
@@ -87,6 +88,7 @@ export default async function RootLayout({
           <main className="min-h-[calc(100dvh-4rem)]">{children}</main>
           <Footer />
           <Toaster />
+          <GlobalAudioCard />
           <BottomNav prayerOffsets={prayerOffsets} />
           <Analytics />
           <ServiceWorkerRegister />

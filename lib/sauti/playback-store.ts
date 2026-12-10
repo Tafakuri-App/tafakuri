@@ -19,7 +19,51 @@ function emit() {
 
 function setState(patch: Partial<PlaybackState>) {
   state = { ...state, ...patch }
+  if ("track" in patch || "playing" in patch) syncMediaSession()
   emit()
+}
+
+// Lock-screen / notification controls for the persistent player.
+let mediaHandlersBound = false
+
+function bindMediaSessionHandlers() {
+  if (mediaHandlersBound || typeof navigator === "undefined" || !("mediaSession" in navigator)) return
+  mediaHandlersBound = true
+  try {
+    navigator.mediaSession.setActionHandler("play", () => {
+      if (state.track) void playback.togglePlay(state.track)
+    })
+    navigator.mediaSession.setActionHandler("pause", () => playback.pause())
+    navigator.mediaSession.setActionHandler("seekbackward", () => playback.seek(Math.max(0, state.currentTime - 10)))
+    navigator.mediaSession.setActionHandler("seekforward", () => {
+      const total = state.duration || state.track?.durationSeconds || 0
+      playback.seek(Math.min(total, state.currentTime + 10))
+    })
+  } catch {
+    // Some browsers expose mediaSession but reject individual handlers.
+  }
+}
+
+function syncMediaSession() {
+  if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return
+  bindMediaSessionHandlers()
+  try {
+    const { track, playing } = state
+    if (!track) {
+      navigator.mediaSession.metadata = null
+      navigator.mediaSession.playbackState = "none"
+      return
+    }
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title,
+      artist: track.author,
+      album: "Tafakuri",
+      artwork: track.coverUrl ? [{ src: track.coverUrl }] : [],
+    })
+    navigator.mediaSession.playbackState = playing ? "playing" : "paused"
+  } catch {
+    // Media Session is progressive enhancement — never block playback.
+  }
 }
 
 /** One module-level audio element so playback survives navigation between /sauti and /sauti/[id]. */
@@ -79,6 +123,11 @@ export const playback = {
   },
   pause(): void {
     getEngine()?.pause()
+  },
+  /** Pauses and clears the active track (dismisses the global mini card). */
+  stop(): void {
+    getEngine()?.pause()
+    setState({ track: null, playing: false, currentTime: 0, duration: 0 })
   },
   seek(time: number): void {
     const player = getEngine()
