@@ -26,6 +26,8 @@ import { mapArticle, mapHadith, mapQuranVerse, mapRotationSettings } from "@/lib
 import { ArticleCard } from "@/components/articles/article-card"
 import { DEFAULT_ROTATION_SETTINGS, getContentSlotIndex, getPrayerOffsets } from "@/lib/utils/rotation"
 import { getActiveOccasionItemIds, pickRotatingId } from "@/lib/utils/occasions"
+import { getOccasionCards } from "@/lib/utils/upcoming-occasions"
+import { OccasionCards } from "@/components/home/occasion-cards"
 import type { ReactNode } from "react"
 
 // App-style quick access — one tinted tile per destination, matching the
@@ -58,12 +60,15 @@ export default async function HomePage() {
   const rotationSettings = rotationRow ? mapRotationSettings(rotationRow) : DEFAULT_ROTATION_SETTINGS
   const contentSlot = getContentSlotIndex(rotationSettings)
 
-  const [{ data: hadithRow }, { data: verseRow }, { data: articleRows }, hadithOccasion, verseOccasion] = await Promise.all([
+  const [{ data: hadithRow }, { data: verseRow }, { data: articleRows }, hadithOccasion, verseOccasion, occasionCards] = await Promise.all([
     supabase.rpc("get_daily_hadith", { p_slot: contentSlot }),
     supabase.rpc("get_daily_verse", { p_slot: contentSlot }),
     supabase.from("articles").select("*").order("created_at", { ascending: false }).order("published_date", { ascending: false }).limit(3),
     getActiveOccasionItemIds(supabase, "hadith"),
     getActiveOccasionItemIds(supabase, "quran_verse"),
+    // Occasions are an optional home-page section: never let them take the
+    // whole page down if the fetch fails.
+    getOccasionCards(supabase, rotationSettings.hijriOffsetDays).catch(() => []),
   ])
 
   let dailyHadith = hadithRow ? mapHadith(hadithRow) : null
@@ -110,6 +115,9 @@ export default async function HomePage() {
               <AdhkarWidget rotationSettings={rotationSettings} compact />
             </div>
           </section>
+
+          {/* Matukio Maalum — Ijumaa / Ramadhani / Eid event cards */}
+          <OccasionCards cards={occasionCards} />
 
           {/* Gundua — 2-column white tiles (mockup) */}
           <section aria-label="Gundua" className="mt-7">
