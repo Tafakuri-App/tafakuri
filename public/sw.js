@@ -7,6 +7,9 @@ const CACHE_VERSION = "v4"
 const SHELL_CACHE = `tafakuri-shell-${CACHE_VERSION}`
 const PAGES_CACHE = `tafakuri-pages-${CACHE_VERSION}`
 const ASSETS_CACHE = `tafakuri-assets-${CACHE_VERSION}`
+// Unversioned caches must never be wiped by CACHE_VERSION bumps (large
+// user files / frequently updated API data).
+const QURAN_CACHE = "tafakuri-quran"
 // Not versioned: media downloads are large user files that should survive
 // app updates - bumping CACHE_VERSION must never wipe them.
 const BOOKS_CACHE = "tafakuri-books"
@@ -184,6 +187,13 @@ self.addEventListener("fetch", (event) => {
     return
   }
 
+  // Reader verse payloads (translations / reciters) - network first so a
+  // switched translation is fresh, replayed from cache when offline.
+  if (url.pathname.startsWith("/api/quran/")) {
+    event.respondWith(networkFirstJSON(request))
+    return
+  }
+
   // Hashed Next.js build assets - safe to cache indefinitely
   if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(cacheFirst(request, ASSETS_CACHE))
@@ -211,6 +221,23 @@ self.addEventListener("fetch", (event) => {
     return
   }
 })
+
+// Reader data: network first (fresh translation/reciter), cache fallback so
+// a previously viewed surah stays readable offline.
+async function networkFirstJSON(request) {
+  try {
+    const response = await fetch(request)
+    if (response && response.ok) {
+      const cache = await caches.open(QURAN_CACHE)
+      await cache.put(request, response.clone())
+    }
+    return response
+  } catch (err) {
+    const cached = await caches.match(request, { ignoreVary: true })
+    if (cached) return cached
+    return Response.json({ error: "Ukwa wa nje haupatikani" }, { status: 503 })
+  }
+}
 
 async function cacheFirst(request, cacheName) {
   const cache = await caches.open(cacheName)

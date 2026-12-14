@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client"
 import { getDB } from "@/lib/offline/db"
 import { mapAdhkar, mapArticle, mapBook, mapDua, mapHadith, mapQuranVerse } from "@/lib/mappers"
 import type { Adhkar, Article, Book, Dua, Hadith, QuranVerse } from "@/lib/types"
+import type { ReaderVerse } from "@/lib/quran/types"
 import Link from "next/link"
 
 interface BookmarkedContent {
@@ -31,6 +32,34 @@ function idsFor(rows: string[], type: BookmarkContentType): string[] {
   return rows
     .filter((r) => r.startsWith(`${type}:`))
     .map((r) => r.slice(type.length + 1))
+}
+
+/** Stable verse-key bookmark ids ("2:255") — resolved via the API layer,
+ *  not the IndexedDB bundle / Supabase row ids (legacy uuids). */
+function isVerseKey(id: string): boolean {
+  return /^\d{1,3}:\d{1,3}$/.test(id)
+}
+
+function readerVerseToQuranVerse(v: ReaderVerse): QuranVerse {
+  return {
+    id: v.id,
+    surahNumber: v.surahNumber,
+    verseNumber: v.verseNumber,
+    arabicText: v.arabicText,
+    swahiliTranslation: v.translation,
+  }
+}
+
+async function fetchKeyVerses(keys: string[]): Promise<ReaderVerse[]> {
+  if (keys.length === 0) return []
+  try {
+    const res = await fetch(`/api/quran/verses?keys=${encodeURIComponent(keys.join(","))}`)
+    if (!res.ok) return []
+    const json = (await res.json()) as { verses?: ReaderVerse[] }
+    return Array.isArray(json.verses) ? json.verses : []
+  } catch {
+    return []
+  }
 }
 
 export function BookmarksList() {
@@ -60,11 +89,16 @@ export function BookmarksList() {
         // 1) Locally available core content, straight from the IndexedDB
         //    bundle so the list works offline.
         const missingVerses: string[] = []
+        const keyVerses: string[] = []
         const missingHadiths: string[] = []
         const missingDuas: string[] = []
         const missingAdhkar: string[] = []
 
         for (const id of idsFor(bookmarkedRows, "quran_verse")) {
+          if (isVerseKey(id)) {
+            keyVerses.push(id)
+            continue
+          }
           const row = await db.get("quran", id)
           if (row) result.quranVerses.push(row)
           else missingVerses.push(id)
@@ -92,16 +126,18 @@ export function BookmarksList() {
           const articleIds = idsFor(bookmarkedRows, "article")
           const mediaIds = idsFor(bookmarkedRows, "media")
 
-          const [verseRes, hadithRes, duaRes, adhkarRes, articleRes, bookRes] = await Promise.all([
+          const [verseRes, hadithRes, duaRes, adhkarRes, articleRes, bookRes, keyVerseRows] = await Promise.all([
             missingVerses.length ? supabase.from("quran_verses").select("*").in("id", missingVerses) : Promise.resolve({ data: [] }),
             missingHadiths.length ? supabase.from("hadiths").select("*").in("id", missingHadiths) : Promise.resolve({ data: [] }),
             missingDuas.length ? supabase.from("duas").select("*").in("id", missingDuas) : Promise.resolve({ data: [] }),
             missingAdhkar.length ? supabase.from("adhkar").select("*").in("id", missingAdhkar) : Promise.resolve({ data: [] }),
             articleIds.length ? supabase.from("articles").select("*").in("id", articleIds) : Promise.resolve({ data: [] }),
             mediaIds.length ? supabase.from("media_items").select("*").in("id", mediaIds) : Promise.resolve({ data: [] }),
+            fetchKeyVerses(keyVerses),
           ])
 
           result.quranVerses.push(...(verseRes.data ?? []).map(mapQuranVerse))
+          result.quranVerses.push(...keyVerseRows.map(readerVerseToQuranVerse))
           result.hadiths.push(...(hadithRes.data ?? []).map(mapHadith))
           result.duas.push(...(duaRes.data ?? []).map(mapDua))
           result.adhkar.push(...(adhkarRes.data ?? []).map(mapAdhkar))
@@ -111,15 +147,20 @@ export function BookmarksList() {
       } catch {
         // No IndexedDB (private mode / unsupported) - rely on Supabase only.
         if (!navigator.onLine || !active) return
-        const [verseRes, hadithRes, duaRes, adhkarRes, articleRes, bookRes] = await Promise.all([
-          supabase.from("quran_verses").select("*").in("id", idsFor(bookmarkedRows, "quran_verse")),
+        const allVerseIds = idsFor(bookmarkedRows, "quran_verse")
+        const legacyVerseIds = allVerseIds.filter((id) => !isVerseKey(id))
+        const keyVerseIds = allVerseIds.filter(isVerseKey)
+        const [verseRes, hadithRes, duaRes, adhkarRes, articleRes, bookRes, keyVerseRows] = await Promise.all([
+          legacyVerseIds.length ? supabase.from("quran_verses").select("*").in("id", legacyVerseIds) : Promise.resolve({ data: [] }),
           supabase.from("hadiths").select("*").in("id", idsFor(bookmarkedRows, "hadith")),
           supabase.from("duas").select("*").in("id", idsFor(bookmarkedRows, "dua")),
           supabase.from("adhkar").select("*").in("id", idsFor(bookmarkedRows, "adhkar")),
           supabase.from("articles").select("*").in("id", idsFor(bookmarkedRows, "article")),
           supabase.from("media_items").select("*").in("id", idsFor(bookmarkedRows, "media")),
+          fetchKeyVerses(keyVerseIds),
         ])
         result.quranVerses = (verseRes.data ?? []).map(mapQuranVerse)
+        result.quranVerses.push(...keyVerseRows.map(readerVerseToQuranVerse))
         result.hadiths = (hadithRes.data ?? []).map(mapHadith)
         result.duas = (duaRes.data ?? []).map(mapDua)
         result.adhkar = (adhkarRes.data ?? []).map(mapAdhkar)

@@ -1,6 +1,7 @@
 "use client"
 
 import type { Audio } from "@/lib/types"
+import { pauseOtherAudioPlayers, registerAudioPlayer } from "@/lib/media/exclusive-audio"
 
 export interface PlaybackState {
   track: Audio | null
@@ -67,11 +68,14 @@ function syncMediaSession() {
 }
 
 /** One module-level audio element so playback survives navigation between /sauti and /sauti/[id]. */
+const pauseSelf = () => element?.pause()
+
 function getEngine(): HTMLAudioElement | null {
   if (typeof window === "undefined") return null
   if (!element) {
     element = new Audio()
     element.preload = "metadata"
+    registerAudioPlayer(pauseSelf)
     element.addEventListener("play", () => setState({ playing: true }))
     element.addEventListener("pause", () => setState({ playing: false }))
     element.addEventListener("ended", () => setState({ playing: false }))
@@ -114,6 +118,9 @@ export const playback = {
         player.load()
       }
     }
+
+    // Only one audio surface at a time — pause per-ayah recitation if active.
+    pauseOtherAudioPlayers(pauseSelf)
 
     try {
       await player.play()

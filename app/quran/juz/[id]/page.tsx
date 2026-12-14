@@ -9,7 +9,8 @@ import { BismillahCard } from "@/components/quran/bismillah-card"
 import { createClient } from "@/lib/supabase/server"
 import { mapQuranVerse, mapSurah } from "@/lib/mappers"
 import { quranJuzList } from "@/lib/quran-juz"
-import type { QuranVerse, Surah } from "@/lib/types" // QuranVerse used in SurahGroup
+import type { ReaderVerse } from "@/lib/quran/types"
+import type { Surah } from "@/lib/types"
 
 interface JuzPageProps {
   params: Promise<{ id: string }>
@@ -17,7 +18,19 @@ interface JuzPageProps {
 
 interface SurahGroup {
   surah: Surah
-  verses: QuranVerse[]
+  verses: ReaderVerse[]
+}
+
+/** DB rows render through the same ReaderVerse shape as the API reader. */
+function dbVerseToReaderVerse(v: ReturnType<typeof mapQuranVerse>): ReaderVerse {
+  return {
+    id: `${v.surahNumber}:${v.verseNumber}`,
+    surahNumber: v.surahNumber,
+    verseNumber: v.verseNumber,
+    arabicText: v.arabicText,
+    translation: v.swahiliTranslation,
+    tafsir: v.tafsir,
+  }
 }
 
 export default async function JuzPage({ params }: JuzPageProps) {
@@ -48,6 +61,7 @@ export default async function JuzPage({ params }: JuzPageProps) {
   // Filter verses to only those within the Juz boundaries
   const juzVerses = (verseRows ?? [])
     .map(mapQuranVerse)
+    .map(dbVerseToReaderVerse)
     .filter((v) => {
       const sn = v.surahNumber
       const vn = v.verseNumber
