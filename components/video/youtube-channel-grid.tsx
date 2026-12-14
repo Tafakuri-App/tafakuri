@@ -17,16 +17,24 @@ interface YoutubeChannelGridProps {
   searchQuery?: string
   onSearchQueryChange?: (value: string) => void
   hideMobileSearch?: boolean
+  /** Channel already promoted to the featured hero card — keep it out of the grid. */
+  excludeId?: string | null
 }
 
-export function YoutubeChannelGrid({ channels, searchQuery, onSearchQueryChange, hideMobileSearch = false }: YoutubeChannelGridProps) {
+export function YoutubeChannelGrid({ channels, searchQuery, onSearchQueryChange, hideMobileSearch = false, excludeId = null }: YoutubeChannelGridProps) {
   const [localSearch, setLocalSearch] = useState("")
   const search = searchQuery ?? localSearch
   const setSearch = onSearchQueryChange ?? setLocalSearch
 
-  const filtered = useMemo(() => {
+  const matches = useMemo(() => {
     return channels.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()))
   }, [channels, search])
+
+  // Exclusion applies only to the rendered grid — the empty state below must
+  // key on `matches` so a hero-promoted channel never shows "no results".
+  const filtered = useMemo(() => {
+    return matches.filter((c) => c.id !== excludeId)
+  }, [matches, excludeId])
 
   const handleShare = async (channel: YoutubeChannel) => {
     await shareContent(channel.name, channel.description)
@@ -91,7 +99,7 @@ export function YoutubeChannelGrid({ channels, searchQuery, onSearchQueryChange,
         ))}
       </div>
 
-      {filtered.length === 0 && (
+      {matches.length === 0 && (
         <div className="text-center py-16 text-muted-foreground">
           <Youtube className="h-12 w-12 mx-auto mb-3 opacity-30" />
           <p className="text-lg font-medium">Hakuna vituo vilivyopatikana</p>

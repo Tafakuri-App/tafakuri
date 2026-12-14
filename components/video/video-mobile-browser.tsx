@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { MobileSearchHeader } from "@/components/ui/mobile-search-header"
 import { VideoFeaturedCard } from "@/components/video/video-featured-card"
 import { VideoGrid } from "@/components/video/video-grid"
+import { YoutubeChannelFeaturedCard } from "@/components/video/youtube-channel-featured-card"
 import { YoutubeChannelGrid } from "@/components/video/youtube-channel-grid"
 import type { Video, YoutubeChannel } from "@/lib/types"
 
@@ -18,7 +19,8 @@ export function VideoMobileBrowser({ videos, channels }: VideoMobileBrowserProps
   const [tab, setTab] = useState("youtube")
 
   // Mockup ".vf" hero card: overlaps the header, follows the search (category
-  // chips below only filter the list inside the grid).
+  // chips below only filter the list inside the grid). The hero tracks the
+  // active tab so both tabs open with their first item at the header top.
   const featured = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return videos[0] ?? null
@@ -29,9 +31,15 @@ export function VideoMobileBrowser({ videos, channels }: VideoMobileBrowserProps
     )
   }, [videos, search])
 
-  // The hero is the page's featured card, not tab content — keep it on
-  // first load even though the YouTube tab is now the default.
-  const showFeatured = !!featured
+  const featuredChannel = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    if (!q) return channels[0] ?? null
+    return channels.find((c) => c.name.toLowerCase().includes(q)) ?? null
+  }, [channels, search])
+
+  const featuredVideo = tab === "videos" ? featured : null
+  const featuredChannelHero = tab === "youtube" ? featuredChannel : null
+  const showFeatured = !!(featuredVideo || featuredChannelHero)
 
   return (
     <div className="lg:hidden">
@@ -45,8 +53,11 @@ export function VideoMobileBrowser({ videos, channels }: VideoMobileBrowserProps
         overlap={showFeatured}
       />
 
-      {showFeatured && featured && (
-        <VideoFeaturedCard video={featured} className="-mt-[56px] mb-3" />
+      {featuredChannelHero && (
+        <YoutubeChannelFeaturedCard channel={featuredChannelHero} className="-mt-[56px] mb-3" />
+      )}
+      {featuredVideo && (
+        <VideoFeaturedCard video={featuredVideo} className="-mt-[56px] mb-3" />
       )}
 
       <Tabs value={tab} onValueChange={setTab} className="mt-3">
@@ -55,10 +66,10 @@ export function VideoMobileBrowser({ videos, channels }: VideoMobileBrowserProps
           <TabsTrigger value="youtube" className="rounded-[11px] text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[var(--m-pill-ink)] data-[state=active]:shadow-sm">Vituo vya YouTube</TabsTrigger>
         </TabsList>
         <TabsContent value="videos" className="mt-3">
-          <VideoGrid videos={videos} searchQuery={search} onSearchQueryChange={setSearch} hideMobileSearch mobileExcludeId={featured?.id ?? null} />
+          <VideoGrid videos={videos} searchQuery={search} onSearchQueryChange={setSearch} hideMobileSearch mobileExcludeId={featuredVideo?.id ?? null} />
         </TabsContent>
         <TabsContent value="youtube" className="mt-3">
-          <YoutubeChannelGrid channels={channels} searchQuery={search} onSearchQueryChange={setSearch} hideMobileSearch />
+          <YoutubeChannelGrid channels={channels} searchQuery={search} onSearchQueryChange={setSearch} hideMobileSearch excludeId={featuredChannelHero?.id ?? null} />
         </TabsContent>
       </Tabs>
     </div>
