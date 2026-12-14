@@ -1,12 +1,13 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { AlarmClock, ArrowRight, BedDouble, ChevronRight, Landmark, Moon, MoonStar, Plane, Pointer, Repeat, RotateCcw, Sparkles, Sun } from "lucide-react"
+import { AlarmClock, ArrowRight, BedDouble, ChevronDown, ChevronRight, Landmark, Moon, MoonStar, Plane, Pointer, Repeat, RotateCcw, Sparkles, Sun } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { ADHKAR_PROGRESS_EVENT, ADHKAR_PROGRESS_STORAGE_KEY, readAdhkarProgress } from "@/lib/utils/adhkar-progress"
+import { TasbihOption } from "@/components/adhkar/tasbih-option"
 
 interface AdhkarCategory {
   name: string
@@ -98,6 +99,9 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [targets, setTargets] = useState<Record<string, number>>({})
   const [celebrationOpen, setCelebrationOpen] = useState(false)
+  const [selectorOpen, setSelectorOpen] = useState(false)
+  const selectorRef = useRef<HTMLDivElement>(null)
+  const selectorTriggerRef = useRef<HTMLButtonElement>(null)
   const [progress, setProgress] = useState<Record<string, number>>({})
   const [tasbihReady, setTasbihReady] = useState(false)
   const morningItems = progressItems.filter((item) => item.slot === "asubuhi")
@@ -174,6 +178,27 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
     }
   }, [mode, dhikrId, salaStep, counts, targets, tasbihReady])
 
+  // Close the dhikr picker when tapping away or pressing Escape.
+  useEffect(() => {
+    if (!selectorOpen) return
+    const handlePointerDown = (event: Event) => {
+      if (selectorRef.current && !selectorRef.current.contains(event.target as Node)) setSelectorOpen(false)
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSelectorOpen(false)
+        // Focus was inside the menu — return it to the trigger.
+        selectorTriggerRef.current?.focus()
+      }
+    }
+    document.addEventListener("pointerdown", handlePointerDown)
+    document.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown)
+      document.removeEventListener("keydown", handleKeyDown)
+    }
+  }, [selectorOpen])
+
   const handleTasbihTap = () => {
     if (!tasbihReady || activeCount >= activeTarget) return
     if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(8)
@@ -195,7 +220,7 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
   }
 
   const handleSalaMode = () => {
-    // Re-tapping the already-active chip must not wipe a sequence in
+    // Re-selecting the already-active option must not wipe a sequence in
     // progress — only entering sala mode (or re-entering after another
     // mode) restarts it.
     if (mode === "sala") return
@@ -249,26 +274,42 @@ export function AdhkarMobileLanding({ categories, progressItems }: AdhkarMobileL
       <section className="mt-6">
         <h2 className="font-fraunces text-[21px] font-bold">Tasbih</h2>
         <div className="mt-3 rounded-[24px] border border-border bg-[var(--m-surface)] p-5">
-          <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Chagua dhikri">
+          <div ref={selectorRef} className="relative mb-4">
             <button
               type="button"
-              onClick={handleSalaMode}
-              aria-pressed={mode === "sala"}
-              className={`min-h-10 shrink-0 rounded-full px-3.5 py-2 text-xs font-bold outline-none transition focus-visible:ring-2 focus-visible:ring-primary ${mode === "sala" ? "bg-[#C8A04A] text-[#052E27] shadow-sm" : "bg-[var(--m-greygreen)] text-[var(--m-ink-soft)]"}`}
+              ref={selectorTriggerRef}
+              onClick={() => setSelectorOpen((open) => !open)}
+              aria-expanded={selectorOpen}
+              aria-controls={selectorOpen ? "tasbih-dhikr-menu" : undefined}
+              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-[14px] bg-[var(--m-greygreen)] px-4 py-2.5 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-primary"
             >
-              Baada ya Sala
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11px] font-semibold text-[var(--m-ink-soft)]">Dhikri</span>
+                <span className="block truncate text-sm font-bold text-[var(--m-ink)]">
+                  {mode === "sala" ? "Baada ya Sala" : activeDhikr.transliteration}
+                </span>
+              </span>
+              <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 text-[var(--m-ink-soft)] transition-transform ${selectorOpen ? "rotate-180" : ""}`} />
             </button>
-            {TASBIH_DHKR.map((dhikr) => (
-              <button
-                key={dhikr.id}
-                type="button"
-                onClick={() => handleDhikrChange(dhikr.id)}
-                aria-pressed={mode === "single" && dhikrId === dhikr.id}
-                className={`min-h-10 shrink-0 rounded-full px-3.5 py-2 text-xs font-bold outline-none transition focus-visible:ring-2 focus-visible:ring-primary ${mode === "single" && dhikrId === dhikr.id ? "bg-[#C8A04A] text-[#052E27] shadow-sm" : "bg-[var(--m-greygreen)] text-[var(--m-ink-soft)]"}`}
-              >
-                {dhikr.transliteration}
-              </button>
-            ))}
+            {selectorOpen && (
+              <div id="tasbih-dhikr-menu" role="group" aria-label="Chagua dhikri" className="relative z-[60] mt-2 max-h-[264px] space-y-1.5 overflow-y-auto rounded-[16px] border border-border bg-[var(--m-surface)] p-2 shadow-[0_14px_30px_rgba(5,46,39,0.14)]">
+                <TasbihOption
+                  selected={mode === "sala"}
+                  title="Baada ya Sala"
+                  hint="33 + 33 + 34 kwa hatua"
+                  onSelect={() => { handleSalaMode(); setSelectorOpen(false); selectorTriggerRef.current?.focus() }}
+                />
+                {TASBIH_DHKR.map((dhikr) => (
+                  <TasbihOption
+                    key={dhikr.id}
+                    selected={mode === "single" && dhikrId === dhikr.id}
+                    title={dhikr.transliteration}
+                    hint={dhikr.meaning}
+                    onSelect={() => { handleDhikrChange(dhikr.id); setSelectorOpen(false); selectorTriggerRef.current?.focus() }}
+                  />
+                ))}
+              </div>
+            )}
           </div>
           <p className="arabic-text text-center text-[34px] leading-[1.7] text-[var(--m-ink)]" dir="rtl">{activeDhikr.arabic}</p>
           <p className="text-center text-sm text-muted-foreground">{activeDhikr.meaning}</p>
