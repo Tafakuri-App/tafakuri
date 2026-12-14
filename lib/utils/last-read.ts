@@ -12,6 +12,10 @@ export interface LastRead {
   surahName: string
   /** Reading progress through the surah, 0-1. */
   percent: number
+  /** Topmost ayah visible when reading stopped (1-based), when known. */
+  verseNumber?: number
+  /** Total ayat in the surah, for "Aya X kati ya N" display. */
+  verseCount?: number
   /** Epoch ms of the last visit (for future "recent" lists). */
   ts: number
 }

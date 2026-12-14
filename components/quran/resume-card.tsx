@@ -9,7 +9,12 @@ import type { LastRead } from "@/lib/utils/last-read"
  * (mockup: header pb 74px, card -mt 56px).
  */
 export function ResumeCard({ last }: { last: LastRead }) {
-  const pct = Math.min(100, Math.max(2, Math.round(last.percent)))
+  // Verse-level position is the truthful one (scroll percent is a fallback
+  // for records saved before verse tracking existed). NOTE: percent is 0-1.
+  const hasVerse = typeof last.verseNumber === "number" && typeof last.verseCount === "number" && last.verseCount > 0
+  const pct = hasVerse
+    ? Math.min(100, Math.max(2, Math.round(((last.verseNumber as number) / (last.verseCount as number)) * 100)))
+    : Math.min(100, Math.max(2, Math.round(last.percent * 100)))
 
   return (
     <Link
@@ -31,6 +36,13 @@ export function ResumeCard({ last }: { last: LastRead }) {
       <span className="font-fraunces mt-0.5 block text-2xl font-bold leading-[1.2]">
         {last.surahName}
       </span>
+
+      {/* Position line: exactly where the reader stopped */}
+      {hasVerse && (
+        <span className="mt-0.5 block text-[13px] font-semibold text-[#052E27]/80">
+          Aya {last.verseNumber} kati ya {last.verseCount}
+        </span>
+      )}
 
       {/* Progress bar */}
       <span className="my-3 block h-1.5 rounded-full bg-[#052E27]/20">
