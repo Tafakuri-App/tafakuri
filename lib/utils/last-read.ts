@@ -16,6 +16,8 @@ export interface LastRead {
   verseNumber?: number
   /** Total ayat in the surah, for "Aya X kati ya N" display. */
   verseCount?: number
+  /** Madani mushaf page (1-604) of the topmost visible ayah, when known. */
+  page?: number
   /** Epoch ms of the last visit (for future "recent" lists). */
   ts: number
 }

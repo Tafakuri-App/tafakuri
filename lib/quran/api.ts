@@ -22,6 +22,8 @@ interface ApiVerse {
   verse_number: number
   verse_key: string
   text_uthmani?: string
+  page_number?: number
+  juz_number?: number
   audio?: { url: string } | null
   translations?: { resource_id: number; text: string }[]
 }
@@ -52,6 +54,8 @@ function normalize(v: ApiVerse, chapter: number, translationId: number, withAudi
     verseNumber: v.verse_number,
     arabicText: v.text_uthmani ?? "",
     translation: plainTranslation(translation),
+    ...(typeof v.page_number === "number" ? { page: v.page_number } : {}),
+    ...(typeof v.juz_number === "number" ? { juz: v.juz_number } : {}),
     ...(withAudio && relativeAudio
       ? { audioUrl: `${AUDIO_BASE}/${relativeAudio.replace(/^\//, "")}` }
       : {}),
@@ -91,7 +95,7 @@ export async function fetchChapterVerses(query: ChapterQuery): Promise<ReaderVer
   if (cached && Date.now() - cached.at < MEMO_TTL_MS) return cached.verses
 
   const params = new URLSearchParams({
-    fields: "text_uthmani",
+    fields: "text_uthmani,page_number,juz_number",
     translations: String(translationId),
     audio: String(reciterId),
     per_page: String(PER_PAGE),
@@ -114,8 +118,7 @@ export async function fetchChapterVerses(query: ChapterQuery): Promise<ReaderVer
 /**
  * Single verses by "surah:verse" keys (profile bookmarks). Requests the
  * default Swahili translation and no audio — the list view only shows text.
- */
-export async function fetchVersesByKeys(keys: string[]): Promise<ReaderVerse[]> {
+ */export async function fetchVersesByKeys(keys: string[]): Promise<ReaderVerse[]> {
   const results = await Promise.all(
     keys.map(async (key) => {
       if (!/^\d{1,3}:\d{1,3}$/.test(key)) return null
@@ -134,4 +137,24 @@ export async function fetchVersesByKeys(keys: string[]): Promise<ReaderVerse[]> 
     }),
   )
   return results.filter((v): v is ReaderVerse => v !== null)
+}
+
+/**
+ * First ayah sitting on a Madani mushaf page (1-604) — used by the
+ * /quran "Nenda kwenye ukurasa" jump to resolve a page number into the
+ * surah + ayah the reader should open.
+ */
+export async function fetchPageStart(page: number): Promise<{ surahId: number; verseNumber: number } | null> {
+  if (!Number.isInteger(page) || page < 1 || page > 604) return null
+  const url = `${BASE}/verses/by_page/${page}?fields=chapter_id,verse_number`
+  const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } })
+  if (!res.ok) throw new Error(`Quran API HTTP ${res.status} (page ${page})`)
+  const json = (await res.json()) as { verses?: { chapter_id?: number; verse_key?: string; verse_number?: number }[] }
+  const first = json.verses?.[0]
+  if (!first) return null
+  const surahId = first.chapter_id ?? Number(first.verse_key?.split(":")[0])
+  if (!Number.isInteger(surahId) || surahId < 1 || surahId > 114 || typeof first.verse_number !== "number") {
+    return null
+  }
+  return { surahId, verseNumber: first.verse_number }
 }

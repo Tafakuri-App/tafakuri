@@ -47,7 +47,7 @@ export function ReaderSettingsBar({ settings, onChange, loading = false }: Reade
               : "text-[var(--m-pill-ink)]/70"
           }`}
         >
-          Kadi
+          Aya kwa Aya
         </button>
         <button
           type="button"
@@ -59,7 +59,7 @@ export function ReaderSettingsBar({ settings, onChange, loading = false }: Reade
               : "text-[var(--m-pill-ink)]/70"
           }`}
         >
-          Mushaf
+          Mus&apos;haf
         </button>
       </div>
 

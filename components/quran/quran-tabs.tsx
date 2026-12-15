@@ -2,6 +2,7 @@
 
 import { SurahList } from "@/components/quran/surah-list"
 import { JuzList } from "@/components/quran/juz-list"
+import { MushafTab } from "@/components/quran/mushaf-tab"
 import { ResumeCard } from "@/components/quran/resume-card"
 import { MobileSearchField } from "@/components/ui/mobile-search-field"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -58,7 +59,7 @@ export function QuranTabs({ surahs, title, description }: QuranTabsProps) {
       {lastRead && <ResumeCard last={lastRead} />}
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 max-lg:mb-5 max-lg:gap-3">
-        <TabsList className="h-11 w-full sm:w-auto grid grid-cols-2 sm:inline-flex max-lg:grid max-lg:h-11 max-lg:w-full max-lg:grid-cols-2 max-lg:rounded-[14px] max-lg:bg-[var(--m-greygreen)] max-lg:p-1">
+        <TabsList className="h-11 w-full sm:w-auto grid grid-cols-3 sm:inline-flex max-lg:grid max-lg:h-11 max-lg:w-full max-lg:grid-cols-3 max-lg:rounded-[14px] max-lg:bg-[var(--m-greygreen)] max-lg:p-1">
           <TabsTrigger
             value="surah"
             className="text-sm font-medium px-6 max-lg:rounded-[11px] max-lg:px-0 max-lg:text-[13px] max-lg:font-bold max-lg:data-[state=active]:bg-white max-lg:data-[state=active]:text-[var(--m-pill-ink)] max-lg:data-[state=active]:shadow-[0_2px_6px_rgba(5,46,39,0.1)]"
@@ -71,18 +72,27 @@ export function QuranTabs({ surahs, title, description }: QuranTabsProps) {
           >
             Juzu
           </TabsTrigger>
+          <TabsTrigger
+            value="mushaf"
+            className="text-sm font-medium px-6 max-lg:rounded-[11px] max-lg:px-0 max-lg:text-[13px] max-lg:font-bold max-lg:data-[state=active]:bg-white max-lg:data-[state=active]:text-[var(--m-pill-ink)] max-lg:data-[state=active]:shadow-[0_2px_6px_rgba(5,46,39,0.1)]"
+          >
+            Mus&apos;haf
+          </TabsTrigger>
         </TabsList>
 
-        <Select value={sortOrder} onValueChange={(value: "ascending" | "descending") => setSortOrder(value)}>
-          <SelectTrigger className="w-full sm:w-[200px] h-11 max-lg:h-11 max-lg:rounded-[14px] max-lg:border-[var(--m-line)] max-lg:bg-[var(--m-surface)] max-lg:text-[12px]">
-            <span className="text-xs text-muted-foreground mr-1">PANGA:</span>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ascending">KUPANDA</SelectItem>
-            <SelectItem value="descending">KUSHUKA</SelectItem>
-          </SelectContent>
-        </Select>
+        {/* Sorting only applies to the sura/juzu lists (mockup hides it on Mus'haf). */}
+        {activeTab !== "mushaf" && (
+          <Select value={sortOrder} onValueChange={(value: "ascending" | "descending") => setSortOrder(value)}>
+            <SelectTrigger className="w-full sm:w-[200px] h-11 max-lg:h-11 max-lg:rounded-[14px] max-lg:border-[var(--m-line)] max-lg:bg-[var(--m-surface)] max-lg:text-[12px]">
+              <span className="text-xs text-muted-foreground mr-1">PANGA:</span>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ascending">KUPANDA</SelectItem>
+              <SelectItem value="descending">KUSHUKA</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
       </div>
 
       <TabsContent value="surah" className="mt-0">
@@ -91,6 +101,10 @@ export function QuranTabs({ surahs, title, description }: QuranTabsProps) {
 
       <TabsContent value="juz" className="mt-0">
         <JuzList surahs={surahs} sortOrder={sortOrder} />
+      </TabsContent>
+
+      <TabsContent value="mushaf" className="mt-0">
+        <MushafTab />
       </TabsContent>
     </Tabs>
   )

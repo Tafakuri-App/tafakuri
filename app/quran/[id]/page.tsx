@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server"
 import { mapQuranVerse, mapSurah } from "@/lib/mappers"
 import { fetchChapterVerses } from "@/lib/quran/api"
 import type { ReaderVerse } from "@/lib/quran/types"
-import { ArrowLeft, BookOpen, MapPin } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -56,28 +56,8 @@ export default async function QuranSurahPage({ params }: QuranSurahPageProps) {
     <div className="container mx-auto max-w-4xl px-4 py-6 max-lg:pt-0 max-lg:pb-10">
       <LastReadWriter surahId={surah.id} surahName={surah.name} verseCount={surah.numberOfVerses} />
 
-      {/* Mobile surah header follows the shared dark patterned page-header pattern. */}
-      <header className="star-pattern -mx-4 bg-[#052E27] px-4 pb-[74px] pt-3 text-white lg:hidden">
-        <Link href="/quran" className="tap inline-flex min-h-10 items-center gap-1.5 text-[13px] font-semibold text-[#A9C9BF]">
-          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-          Qur&apos;ani
-        </Link>
-        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#C8A04A]">Sura ya {surah.id}</p>
-        <h1 className="font-fraunces mt-1 text-[30px] font-bold leading-[1.15]">{surah.name}</h1>
-        <p dir="rtl" className="arabic-text mt-1 text-[26px] leading-[1.6] text-[#F3E7C6]">{surah.arabicName}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[#C8A04A]/35 bg-white/[0.08] px-3 text-[11.5px] font-semibold text-[#F3E7C6]">
-            <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />
-            {surah.numberOfVerses} Aya
-          </span>
-          <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3 text-[11.5px] font-semibold text-[#C9DDD6]">
-            <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
-            {surah.revelationType}
-          </span>
-        </div>
-      </header>
-
-      {/* Desktop keeps the existing header and reading layout. */}
+      {/* Mobile header (back · title · Arabic name · view seg) lives in
+          ReaderBody's ReaderHero (mockup 11); desktop keeps this layout. */}
       <div className="hidden lg:block">
         <Link href="/quran">
           <Button variant="ghost" className="mb-4">
@@ -102,7 +82,7 @@ export default async function QuranSurahPage({ params }: QuranSurahPageProps) {
       </div>
 
       {/* key forces a fresh client state when navigating between surahs. */}
-      <ReaderBody key={surah.id} surahId={surah.id} initialVerses={verses} />
+      <ReaderBody key={surah.id} surahId={surah.id} surah={surah} initialVerses={verses} />
     </div>
   )
 }

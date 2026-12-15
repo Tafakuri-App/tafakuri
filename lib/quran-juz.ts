@@ -35,3 +35,16 @@ export const quranJuzList: Juz[] = [
   { number: 29, arabicName: "تَبَارَكَ الَّذِي",  startSurah: 67,  startVerse: 1,   endSurah: 77,  endVerse: 50,  totalVerses: 431 },
   { number: 30, arabicName: "عَمَّ",              startSurah: 78,  startVerse: 1,   endSurah: 114, endVerse: 6,   totalVerses: 564 },
 ]
+
+/**
+ * Juz (1-30) containing an ayah — used for the reader's "Juzu N" labels
+ * when the API didn't supply a juz number (Supabase fallback rows).
+ */
+export function juzNumberFor(surah: number, verse: number): number {
+  for (const juz of quranJuzList) {
+    const afterStart = surah > juz.startSurah || (surah === juz.startSurah && verse >= juz.startVerse)
+    const beforeEnd = surah < juz.endSurah || (surah === juz.endSurah && verse <= juz.endVerse)
+    if (afterStart && beforeEnd) return juz.number
+  }
+  return 1
+}

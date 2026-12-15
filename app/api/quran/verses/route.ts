@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { fetchChapterVerses, fetchVersesByKeys } from "@/lib/quran/api"
+import { fetchChapterVerses, fetchPageStart, fetchVersesByKeys } from "@/lib/quran/api"
 import { DEFAULT_RECITER_ID, DEFAULT_TRANSLATION_ID, RECITERS, TRANSLATIONS } from "@/lib/quran/catalog"
 
 // Reader data endpoint used by the client when the user switches translation
@@ -33,6 +33,24 @@ export async function GET(request: Request) {
       return NextResponse.json({ verses }, { headers: { "Cache-Control": CACHE_HEADER } })
     } catch {
       return NextResponse.json({ error: "Imeshindikana kupata aya" }, { status: 502 })
+    }
+  }
+
+  // ?page=60 — resolve a mushaf page (1-604) to its first ayah so the
+  // /quran Mus'haf tab can jump straight into the reader.
+  if (searchParams.has("page")) {
+    const pageParam = Number(searchParams.get("page"))
+    if (!Number.isInteger(pageParam) || pageParam < 1 || pageParam > 604) {
+      return NextResponse.json({ error: "Namba ya ukurasa si sahihi" }, { status: 400 })
+    }
+    try {
+      const start = await fetchPageStart(pageParam)
+      if (!start) {
+        return NextResponse.json({ error: "Ukurasa huu haupatikani" }, { status: 404 })
+      }
+      return NextResponse.json(start, { headers: { "Cache-Control": CACHE_HEADER } })
+    } catch {
+      return NextResponse.json({ error: "Imeshindikana kupata ukurasa" }, { status: 502 })
     }
   }
 

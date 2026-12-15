@@ -33,17 +33,33 @@ export const DEFAULT_TRANSLATION_ID = 49
 export interface ReciterOption {
   /** Quran.com recitation id (used in ?audio=). */
   id: number
+  /** Full display name (pickers, settings rows). */
   name: string
+  /** Compact name for pills and mini-player labels. */
+  short: string
+  /** Two-letter avatar initials (mockup ".av"). */
+  initials: string
+  /** Recitation style label (Murattal / Mujawwad / Muallim), when it has one. */
+  style?: string
+  /** Arabic name shown in the qari rows (mockup ".ar"). */
+  arabicName?: string
 }
 
+// All 12 Quran.com recitations (verified against /resources/recitations),
+// ordered by popularity: the mockup's featured four first, then the rest.
 export const RECITERS: ReciterOption[] = [
-  { id: 7, name: "Mishari Rashid al-Afasy" },
-  { id: 2, name: "AbdulBaset AbdulSamad (Murattal)" },
-  { id: 3, name: "Abdur-Rahman as-Sudais" },
-  { id: 6, name: "Mahmoud Khalil Al-Husary" },
-  { id: 9, name: "Mohamed Siddiq al-Minshawi" },
-  { id: 4, name: "Abu Bakr al-Shatri" },
-  { id: 10, name: "Sa'ud ash-Shuraym" },
+  { id: 7, name: "Mishary Alafasy", short: "Alafasy", initials: "MA", style: "Murattal", arabicName: "مشاري العفاسي" },
+  { id: 2, name: "AbdulBaset AbdulSamad", short: "AbdulBaset", initials: "AB", style: "Murattal", arabicName: "عبد الباسط عبد الصمد" },
+  { id: 1, name: "AbdulBaset AbdulSamad", short: "AbdulBaset", initials: "AB", style: "Mujawwad", arabicName: "عبد الباسط عبد الصمد" },
+  { id: 3, name: "Abdur-Rahman as-Sudais", short: "as-Sudais", initials: "AS", arabicName: "عبد الرحمن السديس" },
+  { id: 10, name: "Sa'ud ash-Shuraym", short: "ash-Shuraym", initials: "SS", arabicName: "سعود الشريم" },
+  { id: 6, name: "Mahmoud Khalil Al-Husary", short: "Al-Husary", initials: "MH", arabicName: "محمود خليل الحصري" },
+  { id: 12, name: "Mahmoud Khalil Al-Husary", short: "Al-Husary", initials: "MH", style: "Muallim", arabicName: "محمود خليل الحصري" },
+  { id: 9, name: "Mohamed Siddiq al-Minshawi", short: "al-Minshawi", initials: "MM", style: "Murattal", arabicName: "محمد صديق المنشاوي" },
+  { id: 8, name: "Mohamed Siddiq al-Minshawi", short: "al-Minshawi", initials: "MM", style: "Mujawwad", arabicName: "محمد صديق المنشاوي" },
+  { id: 4, name: "Abu Bakr al-Shatri", short: "al-Shatri", initials: "Sh", arabicName: "أبو بكر الشاطري" },
+  { id: 11, name: "Mohamed al-Tablawi", short: "al-Tablawi", initials: "MT", arabicName: "محمد الطبلاوي" },
+  { id: 5, name: "Hani ar-Rifai", short: "ar-Rifai", initials: "HR", arabicName: "هاني الرفاعي" },
 ]
 
 export const DEFAULT_RECITER_ID = 7

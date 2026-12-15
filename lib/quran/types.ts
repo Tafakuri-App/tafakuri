@@ -17,4 +17,8 @@ export interface ReaderVerse {
   tafsir?: string
   /** Recitation URL for the selected reciter, when available. */
   audioUrl?: string
+  /** Madani mushaf page (1-604) this ayah sits on, when known. */
+  page?: number
+  /** Juz (1-30) this ayah belongs to, when known. */
+  juz?: number
 }

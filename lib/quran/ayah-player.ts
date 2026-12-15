@@ -14,19 +14,47 @@ export interface AyahPlaybackState {
   playing: boolean
 }
 
+/** Seek-bar progress — a separate store so 4 Hz time updates only re-render
+ * subscribers that actually show a progress bar (the mini-player), not every
+ * verse card. `percent` is an integer 0-100 so emits stay cheap. */
+export interface AyahProgressState {
+  currentTime: number
+  duration: number
+  percent: number
+}
+
 let state: AyahPlaybackState = { verseKey: null, playing: false }
+let progress: AyahProgressState = { currentTime: 0, duration: 0, percent: 0 }
 const listeners = new Set<() => void>()
+const progressListeners = new Set<() => void>()
 const endedListeners = new Set<(verseKey: string) => void>()
 let element: HTMLAudioElement | null = null
 let registered = false
+let rate = 1
 
 function emit() {
   for (const listener of listeners) listener()
 }
 
+function emitProgress() {
+  for (const listener of progressListeners) listener()
+}
+
 function setState(patch: Partial<AyahPlaybackState>) {
   state = { ...state, ...patch }
   emit()
+}
+
+function setProgress(patch: Partial<AyahProgressState>) {
+  progress = { ...progress, ...patch }
+  emitProgress()
+}
+
+function resetProgress() {
+  if (progress.currentTime || progress.duration || progress.percent) {
+    progress = { currentTime: 0, duration: 0, percent: 0 }
+    emitProgress()
+  }
 }
 
 function getEngine(): HTMLAudioElement | null {
@@ -36,11 +64,25 @@ function getEngine(): HTMLAudioElement | null {
     element.preload = "none"
     element.addEventListener("play", () => setState({ playing: true }))
     element.addEventListener("pause", () => setState({ playing: false }))
+    element.addEventListener("loadedmetadata", () => {
+      setProgress({ duration: Number.isFinite(element?.duration) ? (element?.duration ?? 0) : 0 })
+    })
+    element.addEventListener("timeupdate", () => {
+      const el = element
+      if (!el || !el.duration) return
+      const percent = Math.min(100, Math.max(0, Math.floor((el.currentTime / el.duration) * 100)))
+      // Percent-throttled emit: only notify when the rounded bar position moves.
+      if (percent !== progress.percent) {
+        setProgress({ currentTime: el.currentTime, percent })
+      }
+    })
     element.addEventListener("ended", () => {
       const key = state.verseKey
       setState({ playing: false })
+      resetProgress()
       if (key) for (const listener of endedListeners) listener(key)
     })
+    element.addEventListener("error", () => resetProgress())
   }
   if (!registered) {
     registered = true
@@ -69,6 +111,17 @@ export const ayahPlayer = {
     return state
   },
 
+  /** Mini-player seek bar: percent-throttled progress, separate subscribers. */
+  subscribeProgress(listener: () => void): () => void {
+    progressListeners.add(listener)
+    return () => {
+      progressListeners.delete(listener)
+    }
+  },
+  getProgressSnapshot(): AyahProgressState {
+    return progress
+  },
+
   async play(verseKey: string, url: string): Promise<void> {
     const player = getEngine()
     if (!player) return
@@ -86,7 +139,12 @@ export const ayahPlayer = {
         player.src = url
         player.load()
       }
+    } else if (player.ended) {
+      // Replay of the same ayah after "ended" — start from the top.
+      player.currentTime = 0
     }
+
+    player.playbackRate = rate
 
     try {
       await player.play()
@@ -100,10 +158,26 @@ export const ayahPlayer = {
     element?.pause()
   },
 
+  /** Playback rate for the reader's speed control (0.75 – 1.5). */
+  setSpeed(value: number): void {
+    rate = value
+    if (element) element.playbackRate = value
+  },
+
+  /** Seek the loaded ayah to an absolute time (seconds). */
+  seek(seconds: number): void {
+    const player = getEngine()
+    if (!player || !Number.isFinite(player.duration)) return
+    const clamped = Math.min(Math.max(0, seconds), player.duration)
+    player.currentTime = clamped
+    setProgress({ currentTime: clamped })
+  },
+
   /** Called when the reader unmounts — never leave audio playing unseen. */
   stopIfOwner(): void {
     if (element && !element.paused) element.pause()
     if (state.verseKey) setState({ verseKey: null, playing: false })
+    resetProgress()
   },
 
   /** Fires when an ayah finishes — used for auto-advance to the next ayah. */

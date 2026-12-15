@@ -37,9 +37,10 @@ export function ResumeCard({ last }: { last: LastRead }) {
         {last.surahName}
       </span>
 
-      {/* Position line: exactly where the reader stopped */}
+      {/* Position line: exactly where the reader stopped (mockup 10) */}
       {hasVerse && (
         <span className="mt-0.5 block text-[13px] font-semibold text-[#052E27]/80">
+          {typeof last.page === "number" && `Ukurasa ${last.page} · `}
           Aya {last.verseNumber} kati ya {last.verseCount}
         </span>
       )}
