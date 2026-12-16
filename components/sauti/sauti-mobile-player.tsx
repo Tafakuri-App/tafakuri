@@ -152,7 +152,7 @@ export function SautiMobilePlayer({ audios, surahs }: { audios: Audio[]; surahs:
       <section className="mt-5">
         <div className="mb-3 flex items-baseline justify-between">
           <h2 className="font-fraunces text-[21px] font-bold">
-            {quranTab ? "Sura za Qur&apos;ani" : `Sauti za ${activeTab}`}
+            {quranTab ? "Sura za Qur'ani" : `Sauti za ${activeTab}`}
           </h2>
           <span className="text-xs text-muted-foreground">
             {quranTab ? `${surahs.length} zinapatikana` : `${tracks.length} zinapatikana`}

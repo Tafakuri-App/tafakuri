@@ -1,9 +1,11 @@
 "use client"
 
-// Qur'ani audio surface for /sauti: a player card (surah, current ayah,
-// seek bar, transport, qari + playback settings) plus a searchable list of
-// all 114 surahs. Both read from the shared useQuranAudio controller so the
-// mobile tab bar and the desktop panel drive the same ayahPlayer.
+// Qur'ani audio surface for /sauti: a listen-only player card (surah, current
+// ayah position, seek bar, transport, qari + playback settings) plus a
+// searchable list of all 114 surahs. No ayah text is rendered here — reading
+// the Arabic and its tafsiri is the Qur'an page's job. Both surfaces read
+// from the shared useQuranAudio controller so the mobile tab bar and the
+// desktop panel drive the same ayahPlayer.
 
 import { useMemo, useState } from "react"
 import { Loader2, Pause, Play, RefreshCw, Search, SkipBack, SkipForward } from "lucide-react"
@@ -63,51 +65,56 @@ export function SuraPlayerCard({
       aria-label="Kicheza cha Qur'ani"
       className={`rounded-[22px] border border-[#C8A04A]/50 bg-gradient-to-br from-[#0B4A3D] to-[#052E27] p-[18px] text-white shadow-[0_14px_30px_rgba(5,46,39,0.25)] ${className}`}
     >
-      {/* Surah title + qari picker */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      {/* Surah title + qari picker — the qari chip drops to its own line on
+          very narrow screens so the surah name is never clipped. */}
+      <div className="flex flex-wrap items-start justify-between gap-2.5">
+        <div className="min-w-0 flex-1 basis-[150px]">
           <small className="text-xs font-bold text-[#F3E7C6]">Sikiliza Qur&apos;ani</small>
           <b className="font-fraunces mt-0.5 block truncate text-[22px] leading-tight">
             {surah?.name ?? "Chagua sura"}
           </b>
-          <span className="mt-0.5 block text-[12.5px] text-[#A9C9BF]">
+          <span className="mt-0.5 block truncate text-[12.5px] text-[#A9C9BF]">
             {surah ? `Aya ${surah.numberOfVerses} · ${surah.revelationType}` : "Hakuna sura iliyochaguliwa"}
           </span>
         </div>
 
-        <Select
-          value={String(settings.reciterId)}
-          onValueChange={(value) => update({ reciterId: Number(value) })}
-        >
-          <SelectTrigger
-            className="h-9 max-w-[148px] shrink-0 gap-1.5 rounded-full border-[#C8A04A]/60 bg-[#C8A04A] px-2.5 text-[12.5px] font-bold text-[#052E27] hover:bg-[#C8A04A]"
-            aria-label="Chagua msomaji"
+        <div className="ml-auto shrink-0">
+          <Select
+            value={String(settings.reciterId)}
+            onValueChange={(value) => update({ reciterId: Number(value) })}
           >
-            <span
-              aria-hidden="true"
-              className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#052E27] text-[10px] font-bold text-[#E4C375]"
+            <SelectTrigger
+              className="h-9 w-auto max-w-[170px] gap-1.5 rounded-full border-[#C8A04A]/60 bg-[#C8A04A] px-2.5 text-[12.5px] font-bold text-[#052E27] hover:bg-[#C8A04A]"
+              aria-label="Chagua msomaji"
             >
-              {reciter?.initials ?? "M"}
-            </span>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="z-[80] max-h-[300px]">
-            {RECITERS.map((option) => (
-              <SelectItem key={option.id} value={String(option.id)}>
-                <span className="truncate">
-                  {option.name}
-                  {option.style ? ` · ${option.style}` : ""}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+              <span
+                aria-hidden="true"
+                className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#052E27] text-[10px] font-bold text-[#E4C375]"
+              >
+                {reciter?.initials ?? "M"}
+              </span>
+              <SelectValue>{reciter?.short ?? "Msomaji"}</SelectValue>
+            </SelectTrigger>
+            <SelectContent className="z-[80] max-h-[300px]">
+              {RECITERS.map((option) => (
+                <SelectItem key={option.id} value={String(option.id)}>
+                  <span className="truncate">
+                    {option.name}
+                    {option.style ? ` · ${option.style}` : ""}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      {/* Current ayah — Arabic + Kiswahili translation */}
-      <div className="mt-3 min-h-[92px] rounded-2xl border border-[#C8A04A]/35 bg-[#052E27]/70 p-3">
+      {/* Now playing — Sauti is listen-only, so no ayah text here: reading
+          (Arabic + tafsiri) belongs to the Qur'an page, not this tab. The
+          block only reports position; the header already names surah + qari. */}
+      <div className="mt-2.5 flex min-h-[64px] flex-col justify-center rounded-2xl border border-[#C8A04A]/35 bg-[#052E27]/70 px-3.5 py-2">
         {loading ? (
-          <div className="flex h-full items-center justify-center gap-2 text-[13px] text-[#A9C9BF]">
+          <div className="flex items-center justify-center gap-2 text-[13px] text-[#A9C9BF]">
             <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
             Inapakia sura…
           </div>
@@ -124,26 +131,26 @@ export function SuraPlayerCard({
             </button>
           </div>
         ) : currentVerse ? (
-          <>
-            <p
-              dir="rtl"
-              className="arabic-text line-clamp-2 text-right text-[21px] leading-[1.9] text-[#F3E7C6]"
-            >
-              {currentVerse.arabicText}
-            </p>
-            {settings.showTranslation && (
-              <p className="mt-1 line-clamp-2 text-[13px] leading-[1.5] text-[#C9DDD6]">
-                {currentVerse.translation}
-              </p>
-            )}
-          </>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-baseline gap-2">
+              <small className="shrink-0 text-[11.5px] font-bold uppercase tracking-wide text-[#A9C9BF]">
+                {playback.playing ? "Sasa inasikilizwa" : "Imesimama"}
+              </small>
+              <b className="font-fraunces truncate text-[24px] leading-tight text-[#F3E7C6]">
+                Aya {activeNumber}
+              </b>
+            </div>
+            <span className="shrink-0 text-[15px] font-bold tabular-nums text-[#E4C375]">
+              {activeNumber}/{verses.length}
+            </span>
+          </div>
         ) : (
           <p className="text-[13px] text-[#A9C9BF]">Bonyeza sura ili kuanza kusikiliza.</p>
         )}
       </div>
 
       {/* Seek bar */}
-      <div className="mt-3 flex items-center gap-2 text-[11px] font-semibold text-[#A9C9BF]">
+      <div className="mt-2 flex items-center gap-2 text-[11px] font-semibold text-[#A9C9BF]">
         <span className="w-9 shrink-0 tabular-nums">{clock(progress.currentTime)}</span>
         <input
           type="range"
@@ -160,7 +167,7 @@ export function SuraPlayerCard({
       </div>
 
       {/* Transport */}
-      <div className="mt-1 flex items-center justify-between gap-3">
+      <div className="mt-1 flex items-center justify-center gap-4">
         <button
           type="button"
           onClick={() => audio.step(-1)}
@@ -190,9 +197,6 @@ export function SuraPlayerCard({
         >
           <SkipForward aria-hidden="true" className="h-5 w-5" fill="currentColor" />
         </button>
-        <span className="shrink-0 text-[12.5px] font-bold text-[#E4C375] tabular-nums">
-          {activeNumber !== null ? `Aya ${activeNumber} / ${verses.length}` : `Aya ${verses.length}`}
-        </span>
       </div>
 
       {/* Playback settings — same knobs as the Qur'an reader */}
@@ -222,16 +226,6 @@ export function SuraPlayerCard({
           className={`${glassPill} ${settings.autoNext ? "border-[#C8A04A] bg-[#C8A04A] text-[#052E27]" : "opacity-70"}`}
         >
           Kiotomatiki
-        </button>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={settings.showTranslation}
-          aria-label="Onyesha tafsiri"
-          onClick={() => update({ showTranslation: !settings.showTranslation })}
-          className={`${glassPill} ${settings.showTranslation ? "border-[#C8A04A] bg-[#C8A04A] text-[#052E27]" : "opacity-70"}`}
-        >
-          Tafsiri
         </button>
       </div>
     </section>
