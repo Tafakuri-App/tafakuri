@@ -23,6 +23,8 @@ interface VerseCardProps {
   isPlaying?: boolean
   /** Play/pause handler — omitted where audio is unavailable (e.g. juz view). */
   onTogglePlay?: () => void
+  /** Hide the paper translation box (settings sheet "Onyesha tafsiri"). */
+  showTranslation?: boolean
 }
 
 /**
@@ -31,7 +33,12 @@ interface VerseCardProps {
  * ring while the ayah is being recited. Keeps tafsir and the #aya-N anchor
  * (scroll target for resume / page jumps).
  */
-export function VerseCard({ verse, isPlaying = false, onTogglePlay }: VerseCardProps) {
+export function VerseCard({
+  verse,
+  isPlaying = false,
+  onTogglePlay,
+  showTranslation = true,
+}: VerseCardProps) {
   const [showTafsir, setShowTafsir] = useState(false)
   const { isBookmarked, toggleBookmark } = useBookmarks()
   const { toast } = useToast()
@@ -111,19 +118,26 @@ export function VerseCard({ verse, isPlaying = false, onTogglePlay }: VerseCardP
         </button>
       </div>
 
-      {/* Arabic — centered, generous line height (mockup ".ar") */}
+      {/* Arabic — centered, generous line height (mockup ".ar").
+          Size comes from the settings-sheet slider via --arabic-size. */}
       <p
         dir="rtl"
-        className="arabic-text mt-2 text-center text-[31px] leading-[2] text-[var(--m-ink)] max-lg:text-[28px] max-lg:leading-[1.95]"
+        className="arabic-text mt-2 text-center leading-[2] text-[var(--m-ink)] max-lg:leading-[1.95]"
+        style={{ fontSize: "var(--arabic-size, 28px)" }}
       >
         {verse.arabicText}
       </p>
 
       {/* Translation on paper (mockup ".tx") — fixed light paper so it reads
           as a page in both light and dark mode. */}
-      <div className="mt-2 rounded-[18px] bg-[#F3F6F0] p-3.5 text-[14px] leading-[1.55] text-[#10261F]">
-        {verse.translation}
-      </div>
+      {showTranslation && (
+        <div
+          className="mt-2 rounded-[18px] bg-[#F3F6F0] p-3.5 leading-[1.55] text-[#10261F]"
+          style={{ fontSize: "var(--trans-size, 14px)" }}
+        >
+          {verse.translation}
+        </div>
+      )}
 
       {/* Action row: Sikiliza (green) · Nakili · Shiriki */}
       <div className="mt-3 flex gap-2 border-t border-dashed border-[var(--m-line)] pt-3">

@@ -3,11 +3,14 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { Headphones, MoreVertical, Pause, Play } from "lucide-react"
-import type { Audio } from "@/lib/types"
+import type { Audio, Surah } from "@/lib/types"
 import { formatDuration } from "@/lib/utils/duration"
 import { useToast } from "@/hooks/use-toast"
 import { usePlayback } from "@/hooks/use-playback"
+import { useQuranAudio } from "@/hooks/use-quran-audio"
+import { ayahPlayer } from "@/lib/quran/ayah-player"
 import { playback } from "@/lib/sauti/playback-store"
+import { SuraPlayerCard, SurahList } from "@/components/sauti/quran-audio"
 
 const FEATURED_TABS = ["Qur'ani", "Mihadhara", "Dua", "Adhkar"]
 
@@ -31,7 +34,7 @@ function durationLabel(seconds?: number) {
   return seconds && seconds > 0 ? formatDuration(seconds) : "—:—"
 }
 
-export function SautiMobilePlayer({ audios }: { audios: Audio[] }) {
+export function SautiMobilePlayer({ audios, surahs }: { audios: Audio[]; surahs: Surah[] }) {
   const { toast } = useToast()
   const { track: playingTrack, playing, currentTime, duration: storeDuration } = usePlayback()
   const dynamicCategories = useMemo(() => [...new Set(audios.flatMap((audio) => audio.categories))], [audios])
@@ -60,8 +63,14 @@ export function SautiMobilePlayer({ audios }: { audios: Audio[] }) {
     void playback.togglePlay(track)
   }
 
+  // API-backed Qur'an recitation — only fetched while its tab is on screen.
+  const quran = useQuranAudio({ surahs, enabled: activeTab === "Qur'ani" })
+  const quranTab = activeTab === "Qur'ani"
+
   const chooseTab = (tab: string) => {
     if (playing) playback.pause()
+    // Leaving the Qur'ani tab must not leave a recitation running unseen.
+    if (quranTab && tab !== "Qur'ani") ayahPlayer.pause()
     setActiveTab(tab)
     setSelectedId(audios.find((audio) => matchesTab(audio, tab))?.id ?? null)
   }
@@ -78,7 +87,9 @@ export function SautiMobilePlayer({ audios }: { audios: Audio[] }) {
         <p className="mt-1 text-[13.5px] text-[#C9DDD6]">Sikiliza Qur&apos;ani, dua na mihadhara</p>
       </header>
 
-      {selectedTrack ? (
+      {quranTab ? (
+        <SuraPlayerCard audio={quran} className="relative z-10 -mt-[56px]" />
+      ) : selectedTrack ? (
         <section aria-label="Kicheza sauti cha sasa" className="relative z-10 -mt-[56px] rounded-[22px] border border-[#C8A04A]/50 bg-gradient-to-br from-[#0B4A3D] to-[#052E27] p-[18px] text-white shadow-[0_14px_30px_rgba(5,46,39,0.25)]">
           <small className="text-xs font-bold text-[#F3E7C6]">Sikiliza sasa</small>
           <b className="font-fraunces mt-0.5 block text-[22px] leading-tight">{selectedTrack.title}</b>
@@ -140,9 +151,17 @@ export function SautiMobilePlayer({ audios }: { audios: Audio[] }) {
 
       <section className="mt-5">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="font-fraunces text-[21px] font-bold">Sauti za {activeTab}</h2>
-          <span className="text-xs text-muted-foreground">{tracks.length} zinapatikana</span>
+          <h2 className="font-fraunces text-[21px] font-bold">
+            {quranTab ? "Sura za Qur&apos;ani" : `Sauti za ${activeTab}`}
+          </h2>
+          <span className="text-xs text-muted-foreground">
+            {quranTab ? `${surahs.length} zinapatikana` : `${tracks.length} zinapatikana`}
+          </span>
         </div>
+
+        {quranTab ? (
+          <SurahList audio={quran} />
+        ) : (
         <div className="space-y-2">
           {tracks.map((track) => {
             const active = playingTrack?.id === track.id && playing
@@ -169,6 +188,7 @@ export function SautiMobilePlayer({ audios }: { audios: Audio[] }) {
           })}
           {tracks.length === 0 && <p className="rounded-2xl border border-border bg-[var(--m-surface)] px-4 py-8 text-center text-sm text-muted-foreground">Hakuna sauti katika kundi hili bado.</p>}
         </div>
+        )}
       </section>
     </div>
   )

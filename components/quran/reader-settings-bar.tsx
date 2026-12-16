@@ -1,6 +1,6 @@
 "use client"
 
-import { Languages, Headphones, Check, Loader2 } from "lucide-react"
+import { Languages, Headphones, Check, Loader2, Maximize2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -60,6 +60,19 @@ export function ReaderSettingsBar({ settings, onChange, loading = false }: Reade
           }`}
         >
           Mus&apos;haf
+        </button>
+        <button
+          type="button"
+          onClick={() => setView("focus")}
+          aria-pressed={settings.view === "focus"}
+          aria-label="Skrini nzima"
+          className={`grid min-h-9 w-9 place-items-center rounded-full transition-colors ${
+            settings.view === "focus"
+              ? "bg-white text-[var(--m-pill-ink)] shadow-[0_2px_6px_rgba(5,46,39,0.1)]"
+              : "text-[var(--m-pill-ink)]/70"
+          }`}
+        >
+          <Maximize2 aria-hidden="true" className="h-3.5 w-3.5" />
         </button>
       </div>
 

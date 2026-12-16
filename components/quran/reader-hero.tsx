@@ -13,8 +13,8 @@ interface ReaderHeroProps {
 
 /**
  * Mobile dark hero above the reader (mockup 11 ".ph.s"): back link, surah
- * title + Arabic name, "Aya N · Makki" line and the Aya kwa Aya / Mus'haf
- * segmented switch. Desktop uses the existing page header + settings bar.
+ * title + Arabic name, "Aya N · Makki" line and the Aya kwa Aya / Mus'haf /
+ * Skrini nzima segmented switch. Desktop uses the page header + settings bar.
  */
 export function ReaderHero({ surah, view, onViewChange }: ReaderHeroProps) {
   const segBtn = (value: ReaderView, label: string) => (
@@ -22,7 +22,7 @@ export function ReaderHero({ surah, view, onViewChange }: ReaderHeroProps) {
       type="button"
       onClick={() => onViewChange(value)}
       aria-pressed={view === value}
-      className={`flex-1 rounded-[10px] px-3 py-2.5 text-[13px] font-bold transition-colors ${
+      className={`flex-1 rounded-[10px] px-2 py-2.5 text-[12.5px] font-bold transition-colors ${
         view === value ? "bg-[#C8A04A] text-[#052E27]" : "text-[#C9DDD6]"
       }`}
     >
@@ -64,6 +64,7 @@ export function ReaderHero({ surah, view, onViewChange }: ReaderHeroProps) {
       >
         {segBtn("card", "Aya kwa Aya")}
         {segBtn("mushaf", "Mus'haf")}
+        {segBtn("focus", "Skrini nzima")}
       </div>
     </header>
   )

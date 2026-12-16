@@ -5,7 +5,7 @@ export function BismillahCard() {
         بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
       </p>
       <p className="text-center text-sm text-muted-foreground max-lg:text-[13px]">
-        Kwa jina la Mwenyezi Mungu, Mwingi wa rehema, Mwenye kurehemu
+        Kwajina la Allaah Mwingi wa Rehema, Mwenye Kurehemu.
       </p>
     </div>
   )

@@ -1,16 +1,17 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Card, CardDescription, CardHeader } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
 import { useReaderSettings } from "@/hooks/use-reader-settings"
+import { useAyahChain, useAyahTransport } from "@/hooks/use-ayah-chain"
 import { ayahPlayer } from "@/lib/quran/ayah-player"
 import { DEFAULT_RECITER_ID, DEFAULT_TRANSLATION_ID, reciterById, translationById } from "@/lib/quran/catalog"
 import { juzNumberFor } from "@/lib/quran-juz"
 import type { ReaderVerse } from "@/lib/quran/types"
 import type { Surah } from "@/lib/types"
 import { BismillahCard } from "@/components/quran/bismillah-card"
-import { MiniPlayer } from "@/components/quran/mini-player"
+import { MushafFocus } from "@/components/quran/mushaf-focus"
 import { MushafView } from "@/components/quran/mushaf-view"
 import { QariCard } from "@/components/quran/qari-card"
 import { QariSheet } from "@/components/quran/qari-sheet"
@@ -103,65 +104,47 @@ export function ReaderBody({ surahId, surah, initialVerses }: ReaderBodyProps) {
     ayahPlayer.setSpeed(settings.speed)
   }, [settings.speed])
 
+  // "Kaa macho" — hold a screen wake lock while reading (opt-in setting).
+  useEffect(() => {
+    if (!settings.keepAwake) return
+    let cancelled = false
+    let lock: { release: () => Promise<void> } | null = null
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<{ release: () => Promise<void> }> }
+    }
+    nav.wakeLock
+      ?.request("screen")
+      .then((handle) => {
+        if (cancelled) void handle.release()
+        else lock = handle
+      })
+      .catch(() => {
+        // Unsupported or denied — reading continues normally.
+      })
+    return () => {
+      cancelled = true
+      void lock?.release()
+    }
+  }, [settings.keepAwake])
+
   const reciter = reciterById(settings.reciterId)
   const reciterName = reciter?.name ?? ""
   const translationAuthor = translationById(settings.translationId)?.author ?? ""
 
-  const togglePlay = (verse: ReaderVerse) => {
-    if (!verse.audioUrl) return
-    void ayahPlayer.play(verse.id, verse.audioUrl)
-  }
-
-  // Verse shown in the mini-player / playback row: the loaded one, else the first.
+  // Verse shown in the playback row: the loaded one, else the first.
   const currentVerse = useMemo(
     () => verses.find((v) => v.id === playback.verseKey) ?? verses[0] ?? null,
     [verses, playback.verseKey],
   )
 
-  const playSurah = () => {
-    const first = verses.find((v) => v.audioUrl)
-    if (first?.audioUrl) void ayahPlayer.play(first.id, first.audioUrl)
-  }
-
-  /** Nearest ayah with audio in the given direction (−1 previous, +1 next). */
-  const stepVerse = (delta: number) => {
-    const index = currentVerse ? verses.findIndex((v) => v.id === currentVerse.id) : -1
-    const order =
-      delta > 0
-        ? verses.slice(index + 1)
-        : verses.slice(0, index < 0 ? verses.length : index).reverse()
-    const target = order.find((v) => v.audioUrl)
-    if (target?.audioUrl) void ayahPlayer.play(target.id, target.audioUrl)
-  }
-
-  // Repeat counter: additional plays of the current ayah left before the
-  // ended-chain may advance (repeat 1 = play once, 0 = unlimited).
-  const repeatLeft = useRef(0)
-  useEffect(() => {
-    repeatLeft.current = settings.repeat > 0 ? settings.repeat - 1 : 0
-  }, [playback.verseKey, settings.repeat])
-
-  // Ended-chain: repeat the ayah N times, then auto-advance when enabled.
-  useEffect(() => {
-    return ayahPlayer.onEnded((key) => {
-      const index = verses.findIndex((v) => v.id === key)
-      if (index < 0) return
-      const current = verses[index]
-      if (settings.repeat === 0) {
-        // Bila kikomo — replay forever (auto-advance never kicks in).
-        if (current.audioUrl) void ayahPlayer.play(current.id, current.audioUrl)
-        return
-      }
-      if (repeatLeft.current > 0) {
-        repeatLeft.current -= 1
-        if (current.audioUrl) void ayahPlayer.play(current.id, current.audioUrl)
-        return
-      }
-      if (!settings.autoNext) return
-      const next = verses.slice(index + 1).find((v) => v.audioUrl)
-      if (next?.audioUrl) void ayahPlayer.play(next.id, next.audioUrl)
-    })
-  }, [verses, settings.repeat, settings.autoNext])
+  // Transport + repeat / auto-advance chain (shared with the Sauti player).
+  const { togglePlay, step: stepVerse, playSurah } = useAyahTransport({ verses, currentVerse })
+  useAyahChain({
+    verses,
+    verseKey: playback.verseKey,
+    repeat: settings.repeat,
+    autoNext: settings.autoNext,
+  })
 
   // Topbar position: the panel crossing the viewport wins, else the loaded ayah.
   const pageAnchor = useMemo(() => {
@@ -177,11 +160,20 @@ export function ReaderBody({ surahId, surah, initialVerses }: ReaderBodyProps) {
     ? (pageAnchor.juz ?? juzNumberFor(pageAnchor.surahNumber, pageAnchor.verseNumber))
     : 1
 
+  // Mus'haf and full-screen focus share the topbar; focus floats over it.
+  const isMushafLike = settings.view === "mushaf" || settings.view === "focus"
+
+  // Typography from the settings sheet (mockup 16 sliders).
+  const typeVars = {
+    "--arabic-size": `${settings.arabicFontSize}px`,
+    "--trans-size": `${settings.translationFontSize}px`,
+  } as CSSProperties
+
   return (
     <>
       {/* Mobile hero (card view) or mushaf topbar — desktop keeps the
           existing page header + controls. */}
-      {settings.view === "mushaf" ? (
+      {isMushafLike ? (
         <ReaderTopbar
           surah={surah}
           page={page}
@@ -214,8 +206,11 @@ export function ReaderBody({ surahId, surah, initialVerses }: ReaderBodyProps) {
         </div>
       )}
 
-      <div className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
-        {settings.view === "mushaf" ? (
+      <div
+        className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}
+        style={typeVars}
+      >
+        {isMushafLike ? (
           <MushafView
             surahId={surahId}
             verses={verses}
@@ -225,13 +220,14 @@ export function ReaderBody({ surahId, surah, initialVerses }: ReaderBodyProps) {
             translationAuthor={translationAuthor}
             reciterName={reciterName}
             surahArabicName={surah.arabicName}
+            pageColor={settings.pageColor}
             onTogglePlay={togglePlay}
             onPrev={() => stepVerse(-1)}
             onNext={() => stepVerse(1)}
             onPageChange={setScrolledPage}
           />
         ) : (
-          <div className="relative space-y-3 pb-[170px] lg:space-y-4 lg:pb-[110px]">
+          <div className="relative space-y-3 pb-28 lg:space-y-4 lg:pb-10">
             {surahId !== 1 && surahId !== 9 && <BismillahCard />}
             {verses.length > 0 ? (
               verses.map((verse) => (
@@ -240,6 +236,7 @@ export function ReaderBody({ surahId, surah, initialVerses }: ReaderBodyProps) {
                   verse={verse}
                   isPlaying={playback.verseKey === verse.id && playback.playing}
                   onTogglePlay={verse.audioUrl ? () => togglePlay(verse) : undefined}
+                  showTranslation={settings.showTranslation}
                 />
               ))
             ) : (
@@ -253,22 +250,29 @@ export function ReaderBody({ surahId, surah, initialVerses }: ReaderBodyProps) {
         )}
       </div>
 
-      {/* Fixed mini-player (mockup ".mp") — card view, hidden behind the sheet. */}
-      {settings.view === "card" && currentVerse && !sheetOpen && (
-        <MiniPlayer
-          surahName={surah.name}
-          verseNumber={currentVerse.verseNumber}
-          verseCount={surah.numberOfVerses}
-          reciter={reciter ?? FALLBACK_RECITER}
-          speed={settings.speed}
+      {/* Full-screen focus mode (mockups 14/15) — floats above everything
+          except the settings sheet (z-[70]). */}
+      {settings.view === "focus" && (
+        <MushafFocus
+          surah={surah}
+          verses={verses}
+          playingKey={playback.verseKey}
           isPlaying={playback.playing}
-          onToggle={() => currentVerse && togglePlay(currentVerse)}
+          currentVerse={currentVerse}
+          reciter={reciter ?? FALLBACK_RECITER}
+          pageColor={settings.pageColor}
+          page={page}
+          juz={juz}
+          onTogglePlay={togglePlay}
           onPrev={() => stepVerse(-1)}
           onNext={() => stepVerse(1)}
+          onPageChange={setScrolledPage}
+          onOpenSheet={() => setSheetOpen(true)}
+          onClose={() => update({ view: "mushaf" })}
         />
       )}
 
-      {/* Single settings hub (mockup 13). */}
+      {/* Single settings hub (mockup 13 → 16). */}
       <QariSheet open={sheetOpen} onOpenChange={setSheetOpen} settings={settings} onChange={update} />
     </>
   )

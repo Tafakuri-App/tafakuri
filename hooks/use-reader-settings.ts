@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { DEFAULT_RECITER_ID, DEFAULT_TRANSLATION_ID } from "@/lib/quran/catalog"
+import type { PageColor } from "@/lib/quran/page-palette"
 
 const STORAGE_KEY = "tafakuri-reader-settings"
 
-export type ReaderView = "card" | "mushaf"
+export type ReaderView = "card" | "mushaf" | "focus"
 
 export interface ReaderSettings {
   translationId: number
@@ -17,6 +18,16 @@ export interface ReaderSettings {
   repeat: number
   /** Auto-advance to the next ayah when one finishes. */
   autoNext: boolean
+  /** Uthmani ayah font size in px (settings-sheet slider, mockup 16). */
+  arabicFontSize: number
+  /** Kiswahili translation font size in px. */
+  translationFontSize: number
+  /** Mus'haf page paper colour — panels + focus mode. */
+  pageColor: PageColor
+  /** Show the translation box under each ayah (card view). */
+  showTranslation: boolean
+  /** Keep the screen awake while reading (Wake Lock API). */
+  keepAwake: boolean
 }
 
 /** SSR-safe defaults; persisted values are applied after hydration. */
@@ -27,12 +38,19 @@ const DEFAULT_SETTINGS: ReaderSettings = {
   speed: 1,
   repeat: 1,
   autoNext: true,
+  arabicFontSize: 30,
+  translationFontSize: 15,
+  pageColor: "pembe",
+  showTranslation: true,
+  keepAwake: false,
 }
 
+const PAGE_COLORS: PageColor[] = ["pembe", "nyeupe", "sepia", "usiku"]
+
 /**
- * Reader preferences (translation, reciter, view, speed, repeat, auto-advance)
- * persisted in localStorage. Initial state matches SSR output to avoid a
- * hydration mismatch; saved values are applied in an effect.
+ * Reader preferences (translation, reciter, view, playback, typography and
+ * page colour) persisted in localStorage. Initial state matches SSR output
+ * to avoid a hydration mismatch; saved values are applied after hydration.
  */
 export function useReaderSettings(): {
   settings: ReaderSettings
@@ -48,10 +66,26 @@ export function useReaderSettings(): {
       setSettings((prev) => ({
         translationId: typeof parsed.translationId === "number" ? parsed.translationId : prev.translationId,
         reciterId: typeof parsed.reciterId === "number" ? parsed.reciterId : prev.reciterId,
-        view: parsed.view === "mushaf" ? "mushaf" : "card",
+        view: parsed.view === "mushaf" || parsed.view === "focus" ? parsed.view : "card",
         speed: typeof parsed.speed === "number" && parsed.speed >= 0.5 && parsed.speed <= 2 ? parsed.speed : prev.speed,
         repeat: typeof parsed.repeat === "number" && [0, 1, 3, 5].includes(parsed.repeat) ? parsed.repeat : prev.repeat,
         autoNext: typeof parsed.autoNext === "boolean" ? parsed.autoNext : prev.autoNext,
+        arabicFontSize:
+          typeof parsed.arabicFontSize === "number" && parsed.arabicFontSize >= 20 && parsed.arabicFontSize <= 44
+            ? parsed.arabicFontSize
+            : prev.arabicFontSize,
+        translationFontSize:
+          typeof parsed.translationFontSize === "number" &&
+          parsed.translationFontSize >= 11 &&
+          parsed.translationFontSize <= 20
+            ? parsed.translationFontSize
+            : prev.translationFontSize,
+        pageColor:
+          typeof parsed.pageColor === "string" && PAGE_COLORS.includes(parsed.pageColor as PageColor)
+            ? (parsed.pageColor as PageColor)
+            : prev.pageColor,
+        showTranslation: typeof parsed.showTranslation === "boolean" ? parsed.showTranslation : prev.showTranslation,
+        keepAwake: typeof parsed.keepAwake === "boolean" ? parsed.keepAwake : prev.keepAwake,
       }))
     } catch {
       // Private mode / corrupt value — keep defaults.

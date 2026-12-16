@@ -10,7 +10,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
-import { quranJuzList } from "@/lib/quran-juz"
+import { BASMALA, groupVersesIntoPanels, juzArabicName, type Panel } from "@/lib/quran/panels"
+import { pagePalette, type PageColor } from "@/lib/quran/page-palette"
 import type { ReaderVerse } from "@/lib/quran/types"
 
 interface MushafViewProps {
@@ -28,24 +29,13 @@ interface MushafViewProps {
   reciterName: string
   /** Arabic name of the surah — panel header (right side). */
   surahArabicName: string
+  /** Page paper colour (settings sheet, mockup 16). */
+  pageColor: PageColor
   onTogglePlay: (verse: ReaderVerse) => void
   onPrev: () => void
   onNext: () => void
   /** Fired with the mushaf page (1-604) of the panel crossing the viewport. */
   onPageChange: (page: number) => void
-}
-
-interface Panel {
-  id: string
-  page: number | null
-  surahId: number
-  verses: ReaderVerse[]
-}
-
-const BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"
-
-function juzArabicName(juz: number): string {
-  return quranJuzList.find((j) => j.number === juz)?.arabicName ?? ""
 }
 
 /**
@@ -64,6 +54,7 @@ export function MushafView({
   translationAuthor,
   reciterName,
   surahArabicName,
+  pageColor,
   onTogglePlay,
   onPrev,
   onNext,
@@ -73,26 +64,22 @@ export function MushafView({
   const panelRefs = useRef<(HTMLElement | null)[]>([])
   const lastPageRef = useRef<number | null>(null)
 
-  // Group ayat into panels: a new panel starts when the mushaf page changes
-  // OR the surah changes (so each panel has one surah header/banner).
-  const panels = useMemo<Panel[]>(() => {
-    const groups: Panel[] = []
-    for (const verse of verses) {
-      const page = verse.page ?? null
-      const last = groups[groups.length - 1]
-      if (last && last.page === page && last.surahId === verse.surahNumber) {
-        last.verses.push(verse)
-      } else {
-        groups.push({
-          id: `${page ?? "p"}-${verse.surahNumber}-${groups.length}`,
-          page,
-          surahId: verse.surahNumber,
-          verses: [verse],
-        })
-      }
+  // Group ayat into panels (shared with the focus mode — lib/quran/panels).
+  const panels = useMemo<Panel[]>(() => groupVersesIntoPanels(verses), [verses])
+
+  const palette = pagePalette(pageColor)
+
+  // Page-wise scrolling: while the Mus'haf view is mounted the window
+  // scroll snaps gently to each page top. "proximity" keeps tall pages and
+  // #aya-N anchor jumps comfortable (mandatory snap would trap them).
+  useEffect(() => {
+    const root = document.documentElement
+    const previous = root.style.scrollSnapType
+    root.style.scrollSnapType = "y proximity"
+    return () => {
+      root.style.scrollSnapType = previous
     }
-    return groups
-  }, [verses])
+  }, [])
 
   // Report the panel crossing the viewport middle (works for panels taller
   // than the screen, unlike a plain intersectionRatio threshold).
@@ -154,10 +141,20 @@ export function MushafView({
                 panelRefs.current[index] = el
               }}
               data-page={panel.page ?? ""}
-              className="mpg relative mx-3.5 mb-3 mt-2.5 min-h-[540px] rounded-[18px] border-2 border-[#C8A04A] bg-[#FBF7EA] px-5 pb-9 pt-4 shadow-[0_0_0_5px_#FBF7EA_inset,0_0_0_6px_rgba(200,160,74,0.45)_inset,0_12px_26px_rgba(5,46,39,0.18)] lg:mx-6"
+              style={{
+                background: palette.bg,
+                borderColor: palette.border,
+                boxShadow: `0 0 0 5px ${palette.inset} inset, 0 0 0 6px ${palette.ring} inset, 0 12px 26px rgba(5,46,39,0.18)`,
+              }}
+              className={`mpg relative mx-3.5 mb-3 mt-2.5 min-h-[540px] rounded-[18px] border-2 px-5 pb-9 pt-4 max-lg:min-h-[max(540px,calc(100dvh_-_210px))] lg:mx-6 ${
+                showFooter ? "snap-start" : ""
+              }`}
             >
               {/* Page header: juz (left) · surah (right) */}
-              <div className="flex justify-between border-b border-[#C8A04A]/50 pb-1.5 text-[15px] font-bold text-[#7A5C16]">
+              <div
+                className="flex justify-between border-b pb-1.5 text-[15px] font-bold"
+                style={{ color: palette.accent, borderBottomColor: palette.ring }}
+              >
                 <span dir="rtl" aria-hidden="true" className="arabic-text">
                   {juzArabicName(juz)}
                 </span>
@@ -168,7 +165,14 @@ export function MushafView({
 
               {/* Surah banner (bismillah) at each surah start */}
               {showBanner && (
-                <div className="mx-auto mb-1 mt-3 grid h-[46px] w-full place-items-center rounded-lg border-[1.5px] border-[#C8A04A] bg-gradient-to-r from-[#F3E7C6] via-[#FBF7EA] to-[#F3E7C6] text-[25px] font-bold text-[#052E27]">
+                <div
+                  className="mx-auto mb-1 mt-3 grid h-[46px] w-full place-items-center rounded-lg border-[1.5px] text-[25px] font-bold"
+                  style={{
+                    borderColor: palette.border,
+                    background: `linear-gradient(90deg, ${palette.banner[0]}, ${palette.banner[1]}, ${palette.banner[2]})`,
+                    color: palette.bannerInk,
+                  }}
+                >
                   <span dir="rtl" aria-hidden="true" className="arabic-text leading-none">
                     {BASMALA}
                   </span>
@@ -178,7 +182,8 @@ export function MushafView({
               {/* Flowing justified Uthmani text with circular ayah markers */}
               <p
                 dir="rtl"
-                className="arabic-text mt-3 text-justify text-[27px] leading-[2.25] text-[#10261F] [text-align-last:center] max-lg:text-[23px] max-lg:leading-[2.1]"
+                className="arabic-text mt-3 text-justify leading-[2.25] [text-align-last:center] max-lg:leading-[2.1]"
+                style={{ fontSize: "var(--arabic-size, 27px)", color: palette.ink }}
               >
                 {panel.verses.map((verse, i) => {
                   const active = playingKey === verse.id
@@ -188,14 +193,24 @@ export function MushafView({
                         id={`aya-${verse.verseNumber}`}
                         data-page={verse.page}
                         onClick={() => setRevealed(revealed?.id === verse.id ? null : verse)}
-                        className={`cursor-pointer rounded-lg px-0.5 transition-colors ${
-                          active ? "bg-[rgba(200,160,74,0.32)]" : "hover:bg-[rgba(200,160,74,0.12)]"
-                        }`}
+                        className="cursor-pointer rounded-lg px-0.5 transition-colors"
+                        style={{ background: active ? palette.highlight : undefined }}
+                        onMouseEnter={(event) => {
+                          if (!active) event.currentTarget.style.background = palette.hover
+                        }}
+                        onMouseLeave={(event) => {
+                          if (!active) event.currentTarget.style.background = ""
+                        }}
                       >
                         {verse.arabicText}
                         <span
                           aria-hidden="true"
-                          className="mx-1 inline-grid h-[30px] w-[30px] place-items-center rounded-full border-[1.5px] border-[#C8A04A] bg-[#FBF7EA] align-middle text-[12px] font-bold text-[#7A5C16] [direction:ltr]"
+                          className="mx-1 inline-grid h-[30px] w-[30px] place-items-center rounded-full border-[1.5px] align-middle text-[12px] font-bold [direction:ltr]"
+                          style={{
+                            borderColor: palette.border,
+                            background: palette.markerBg,
+                            color: palette.accent,
+                          }}
                         >
                           {verse.verseNumber}
                         </span>
@@ -208,7 +223,10 @@ export function MushafView({
 
               {/* Page footer */}
               {showFooter && (
-                <div className="absolute inset-x-0 bottom-2.5 text-center text-[13px] font-bold text-[#7A5C16]">
+                <div
+                  className="absolute inset-x-0 bottom-2.5 text-center text-[13px] font-bold"
+                  style={{ color: palette.accent }}
+                >
                   {panel.page}
                 </div>
               )}
